@@ -12,7 +12,6 @@ import {
 } from "@/components/ui/card";
 import { planets } from "@/data/PlanetsData";
 import SaveButton from "@/components/ui/exploration/SaveButton";
-import PlanetStat from "@/components/ui/PlanetStat/PlanetStat";
 
 
 

@@ -1,127 +1,21 @@
 "use client";
 
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import {
   ArrowDown,
   ArrowUpRight,
-  CircleDot,
   Gem,
   Orbit,
   Sparkles,
   Telescope,
-  Wind,
 } from "lucide-react";
+
 import type { LucideIcon } from "lucide-react";
 
-import halley from "@/assets/images/comets/halley.jpg";
-import haleBopp from "@/assets/images/comets/hale-bopp.jpg";
 import neowise from "@/assets/images/comets/neowise.jpg";
-import comet67p from "@/assets/images/comets/67p.jpg";
-import encke from "@/assets/images/comets/encke.jpg";
-import mcnaught from "@/assets/images/comets/mcnaught.jpeg";
+
 import Link from "next/link";
-
-const comets = [
-  {
-    name: "Halley's Comet",
-    type: "Periodic Comet",
-    period: "≈ 76 years",
-    description:
-      "One of the most famous comets in history, returning to the inner Solar System roughly every 76 years.",
-    image: halley,
-  },
-  {
-    name: "Hale–Bopp",
-    type: "Long-Period Comet",
-    period: "≈ 2,500 years",
-    description:
-      "A spectacular comet that became one of the most widely observed comets of the 20th century.",
-    image: haleBopp,
-  },
-  {
-    name: "C/2020 F3 NEOWISE",
-    type: "Long-Period Comet",
-    period: "≈ 6,800 years",
-    description:
-      "The bright comet that became a spectacular naked-eye object across the northern sky in 2020.",
-    image: neowise,
-  },
-  {
-    name: "67P / Churyumov–Gerasimenko",
-    type: "Jupiter-Family Comet",
-    period: "≈ 6.45 years",
-    description:
-      "The irregularly shaped comet explored in detail by ESA's Rosetta mission.",
-    image: comet67p,
-  },
-  {
-    name: "2P / Encke",
-    type: "Periodic Comet",
-    period: "≈ 3.3 years",
-    description:
-      "A short-period comet with one of the shortest known orbital periods.",
-    image: encke,
-  },
-  {
-    name: "C/2006 P1 McNaught",
-    type: "Long-Period Comet",
-    period: "≈ 92,600 years",
-    description:
-      "A spectacular comet famous for its enormous, sweeping tail visible from Earth in 2007.",
-    image: mcnaught,
-  },
-];
-
-const anatomy = [
-  {
-    title: "Nucleus",
-    description:
-      "The solid core of a comet, made primarily of ice, dust, and rocky material.",
-    icon: CircleDot,
-  },
-  {
-    title: "Coma",
-    description:
-      "A glowing cloud of gas and dust that forms around the nucleus as the comet approaches the Sun.",
-    icon: Sparkles,
-  },
-  {
-    title: "Dust Tail",
-    description:
-      "A bright tail of dust pushed away from the Sun by sunlight and solar radiation pressure.",
-    icon: Wind,
-  },
-  {
-    title: "Ion Tail",
-    description:
-      "A bluish stream of charged particles carried directly away from the Sun by the solar wind.",
-    icon: Orbit,
-  },
-];
-
-const missions = [
-  {
-    year: "1986",
-    title: "Giotto",
-    target: "Halley's Comet",
-    description:
-      "ESA's Giotto spacecraft flew close to Halley's nucleus and returned some of the first detailed images of a comet.",
-  },
-  {
-    year: "2005",
-    title: "Deep Impact",
-    target: "Tempel 1",
-    description:
-      "NASA's mission released an impactor into comet Tempel 1 to study material beneath its surface.",
-  },
-  {
-    year: "2014",
-    title: "Rosetta",
-    target: "67P",
-    description:
-      "ESA's Rosetta became the first spacecraft to orbit a comet and delivered the Philae lander to its surface.",
-  },
-];
+import { anatomy, comets, missions } from "@/data/CometsDataa";
 
 export default function CometsPage() {
   return (
@@ -160,27 +54,26 @@ export default function CometsPage() {
             </h1>
 
             <p className="mt-7 max-w-xl text-base leading-8 text-foreground-secondary md:text-lg">
-              Ancient travelers of the Solar System, carrying frozen remnants
-              of the material that formed our cosmic neighborhood billions of
-              years ago.
+              Ancient travelers of the Solar System, carrying frozen remnants of
+              the material that formed our cosmic neighborhood billions of years
+              ago.
             </p>
 
             <div className="mt-10 flex flex-wrap gap-3">
-              <a
+              <Link
                 href="#featured"
                 className="group inline-flex items-center gap-3 rounded-full bg-primary px-6 py-3 text-sm font-medium text-white transition-transform duration-300 hover:scale-[1.03]"
               >
                 Explore Comets
-
                 <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-1" />
-              </a>
+              </Link>
 
-              <a
+              <Link
                 href="#anatomy"
                 className="inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.03] px-6 py-3 text-sm text-foreground-secondary backdrop-blur-xl transition-colors hover:bg-white/[0.06] hover:text-white"
               >
                 How a Comet Works
-              </a>
+              </Link>
             </div>
           </div>
 
@@ -213,7 +106,7 @@ export default function CometsPage() {
 
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-black/40" />
 
-              <div className="absolute bottom-5 left-5 z-20 rounded-full border border-white/10 bg-black/50 px-4 py-2.5 backdrop-blur-xl">
+              <div className="absolute bottom-5 left-[35%] z-20 rounded-full border border-white/10 bg-black/50 px-4 py-2.5 backdrop-blur-xl">
                 <p className="text-[9px] uppercase tracking-[0.28em] text-white/50">
                   Featured
                 </p>
@@ -251,11 +144,7 @@ export default function CometsPage() {
 
       <section className="px-6 py-24 lg:px-12">
         <div className="mx-auto grid max-w-7xl gap-5 md:grid-cols-3">
-          <InfoCard
-            icon={Gem}
-            label="Composition"
-            value="Ice + Dust + Rock"
-          />
+          <InfoCard icon={Gem} label="Composition" value="Ice + Dust + Rock" />
 
           <InfoCard
             icon={Orbit}
@@ -289,8 +178,8 @@ export default function CometsPage() {
             </div>
 
             <p className="max-w-md text-sm leading-7 text-foreground-muted">
-              From legendary periodic visitors to spectacular objects seen
-              only once in thousands of years.
+              From legendary periodic visitors to spectacular objects seen only
+              once in thousands of years.
             </p>
           </div>
 
@@ -353,9 +242,7 @@ export default function CometsPage() {
                         </span>
                       </div>
 
-                      <h3 className="font-display text-xl">
-                        {item.title}
-                      </h3>
+                      <h3 className="font-display text-xl">{item.title}</h3>
 
                       <p className="mt-4 text-sm leading-7 text-foreground-muted">
                         {item.description}
@@ -401,9 +288,7 @@ export default function CometsPage() {
                   </div>
 
                   <div>
-                    <h3 className="font-display text-xl">
-                      {mission.title}
-                    </h3>
+                    <h3 className="font-display text-xl">{mission.title}</h3>
 
                     <p className="mt-1 text-xs uppercase tracking-[0.18em] text-foreground-muted">
                       {mission.target}
@@ -488,7 +373,6 @@ export default function CometsPage() {
               className="group mt-9 inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.05] px-6 py-3 text-sm text-white transition-all duration-300 hover:bg-white/[0.09]"
             >
               Explore the Solar System
-
               <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </Link>
           </div>
@@ -534,7 +418,7 @@ function CometCard({
     type: string;
     period: string;
     description: string;
-    image: any;
+    image: StaticImageData;
   };
 }) {
   return (
@@ -557,9 +441,7 @@ function CometCard({
         </div>
 
         <div className="absolute bottom-5 left-5 right-5">
-          <h3 className="font-display text-2xl text-white">
-            {comet.name}
-          </h3>
+          <h3 className="font-display text-2xl text-white">{comet.name}</h3>
         </div>
       </div>
 
@@ -578,7 +460,6 @@ function CometCard({
 
         <button className="group/btn mt-6 inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-white/60 transition-colors hover:text-white">
           Explore
-
           <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" />
         </button>
       </div>

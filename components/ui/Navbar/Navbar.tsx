@@ -12,8 +12,8 @@ import {
 } from "@/components/ui/navigation-menu";
 
 import { Menu, X, ChevronDown } from "lucide-react";
-import { useState } from "react";
-
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import logoImage from "../../../assets/images/logo/logo.png";
 import { useSidebar } from "../sidebar";
 import { planets } from "@/data/PlanetsData";
@@ -23,7 +23,11 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobilePlanetsOpen, setMobilePlanetsOpen] = useState(false);
   const [mobileDiscoverOpen, setMobileDiscoverOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
+useEffect(() => {
+  setMounted(true);
+}, []);
   const { toggleSidebar } = useSidebar();
 
   const closeMobileMenu = () => {
@@ -34,19 +38,20 @@ export default function Navbar() {
 
   return (
     <nav
-  className="
-    fixed
-    inset-x-0
-    top-0
-    z-[100]
-    w-full
-    border-b
-    border-white/10
-    bg-[#090914]/95
-    shadow-lg
-    backdrop-blur-2xl
-  "
->
+      className="
+        fixed
+        inset-x-0
+        top-0
+        z-[100]
+        w-full
+       
+        border-b
+        border-white/10
+        bg-[#090914]/95
+        shadow-lg
+        backdrop-blur-2xl
+      "
+    >
       {/* ================= HEADER ================= */}
 
       <div
@@ -392,317 +397,323 @@ export default function Navbar() {
       </div>
 
       {/* ================= MOBILE NAVIGATION ================= */}
-{mobileMenuOpen && (
-  <div
-    className="
-      absolute
-      inset-x-0
-      top-full
-      z-[110]
-      max-h-[calc(100dvh-4.25rem)]
-      overflow-y-auto
-      overscroll-contain
-      border-t
-      border-white/10
-      bg-[#090914]
-      shadow-2xl
-      backdrop-blur-2xl
-      lg:hidden
-    "
-  >
-          <div
-            className="
-              mx-auto
-              w-full
-              max-w-7xl
-              px-4
-              py-5
-              pb-10
-              sm:px-6
-            "
-          >
-            <div className="flex flex-col gap-2">
-              {/* ================= PLANETS ================= */}
-
-              <div>
-                <button
-                  type="button"
-                  onClick={() => setMobilePlanetsOpen((prev) => !prev)}
-                  aria-expanded={mobilePlanetsOpen}
+      {mounted &&
+  mobileMenuOpen &&
+  createPortal(
+    <div
+      className="
+        fixed
+        inset-x-0
+        top-[4.25rem]
+        z-[10000]
+        max-h-[calc(100dvh-4.25rem)]
+        overflow-y-auto
+        overscroll-contain
+        border-t
+        border-white/10
+        bg-[#090914]
+        shadow-2xl
+        backdrop-blur-2xl
+        lg:hidden
+      "
+    >
+                <div
                   className="
-                    flex w-full
-                    items-center justify-between
-                    rounded-xl
-                    px-4 py-3
-                    text-sm
-                    text-foreground
-                    transition-colors
-                    hover:bg-white/5
+                    mx-auto
+                    w-full
+                    max-w-7xl
+                    px-4
+                    z-99999
+                    py-5
+                    pb-10
+                  
+
+                    sm:px-6
                   "
                 >
-                  <span>Planets</span>
+                  <div className="flex flex-col gap-2 ">
+                    {/* ================= PLANETS ================= */}
 
-                  <ChevronDown
-                    size={17}
-                    className={`
-                      text-primary-light
-                      transition-transform duration-300
-                      ${mobilePlanetsOpen ? "rotate-180" : ""}
-                    `}
-                  />
-                </button>
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() => setMobilePlanetsOpen((prev) => !prev)}
+                        aria-expanded={mobilePlanetsOpen}
+                        className="
+                          flex w-full
+                          items-center justify-between
+                          rounded-xl
+                          px-4 py-3
+                          text-sm
+                          text-foreground
+                          transition-colors
+                          hover:bg-white/5
+                        "
+                      >
+                        <span>Planets</span>
 
-                {mobilePlanetsOpen && (
-                  <div
-                    className="
-                      mt-2
-                      rounded-xl
-                      border
-                      border-white/6
-                      bg-white/[0.02]
-                      p-3
-                    "
-                  >
-                    <div className="mb-3 px-2">
-                      <h3 className="font-display text-base font-semibold text-foreground">
-                        Explore the Planets
-                      </h3>
-
-                      <p className="mt-1 text-xs text-foreground-secondary">
-                        Discover the worlds of our solar system.
-                      </p>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2">
-                      {planets.map((planet) => (
-                        <Link
-                          key={planet.slug}
-                          href={`/solarSystem/planets/${planet.slug}`}
-                          onClick={closeMobileMenu}
-                          className="
-                            group
-                            min-w-0
-                            rounded-lg
-                            border
-                            border-white/6
-                            bg-white/[0.02]
-                            p-3
-                            transition-all duration-300
-                            hover:border-primary-light/30
-                            hover:bg-white/5
-                          "
-                        >
-                          <div
-                            className="
-                            mb-2
-                            flex size-8
-                            items-center justify-center
-                            rounded-full
-                            bg-primary/10
-                            text-primary-light
-                          "
-                          >
-                            ✦
-                          </div>
-
-                          <p className="font-display text-sm font-medium text-foreground">
-                            {planet.name}
-                          </p>
-
-                          <span className="mt-1 block text-xs text-foreground-secondary">
-                            Explore →
-                          </span>
-                        </Link>
-                      ))}
-                    </div>
-
-                    <Link
-                      href="/solarSystem/planets"
-                      onClick={closeMobileMenu}
-                      className="
-                        mt-3
-                        block
-                        border-t
-                        border-white/6
-                        pt-3
-                        text-sm
-                        font-medium
-                        text-primary-light
-                        transition-colors
-                        hover:text-foreground
-                      "
-                    >
-                      View all planets →
-                    </Link>
-                  </div>
-                )}
-              </div>
-
-              {/* ================= DISCOVER ================= */}
-
-              <div>
-                <button
-                  type="button"
-                  onClick={() => setMobileDiscoverOpen((prev) => !prev)}
-                  aria-expanded={mobileDiscoverOpen}
-                  className="
-                    flex w-full
-                    items-center justify-between
-                    rounded-xl
-                    px-4 py-3
-                    text-sm
-                    text-foreground
-                    transition-colors
-                    hover:bg-white/5
-                  "
-                >
-                  <span>Discover</span>
-
-                  <ChevronDown
-                    size={17}
-                    className={`
-                      text-primary-light
-                      transition-transform duration-300
-                      ${mobileDiscoverOpen ? "rotate-180" : ""}
-                    `}
-                  />
-                </button>
-
-                {mobileDiscoverOpen && (
-                  <div
-                    className="
-                      mt-2
-                      rounded-xl
-                      border
-                      border-white/6
-                      bg-white/[0.02]
-                      p-3
-                    "
-                  >
-                    <div className="mb-4 px-2">
-                      <h3 className="font-display text-base font-semibold text-foreground">
-                        Discover
-                      </h3>
-
-                      <p className="mt-1 text-xs leading-5 text-foreground-secondary">
-                        Explore the wonders, mysteries, and phenomena of the
-                        universe.
-                      </p>
-
-                      <p className="mt-2 text-[10px] font-medium uppercase tracking-[0.2em] text-primary-light">
-                        Explore the Cosmos
-                      </p>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2">
-                      {discoveries.map((item) => (
-                        <Link
-                          key={item.slug}
-                          href={item.href ?? `/discover/${item.slug}`}
-                          onClick={closeMobileMenu}
-                          className="
-                            group
-                            min-w-0
-                            rounded-lg
-                            border
-                            border-white/6
-                            bg-white/[0.02]
-                            p-3
-                            transition-all duration-300
-                            hover:border-primary-light/30
-                            hover:bg-white/5
-                          "
-                        >
-                          <div
-                            className="
-                            mb-2
-                            flex size-8
-                            items-center justify-center
-                            rounded-full
-                            bg-primary/10
-                            text-base
+                        <ChevronDown
+                          size={17}
+                          className={`
                             text-primary-light
                             transition-transform duration-300
-                            group-hover:scale-110
+                            ${mobilePlanetsOpen ? "rotate-180" : ""}
+                          `}
+                        />
+                      </button>
+
+                      {mobilePlanetsOpen && (
+                        <div
+                          className="
+                            mt-2
+                            rounded-xl
+                            border
+                            border-white/6
+                            bg-white/[0.02]
+                            p-3
                           "
-                          >
-                            {item.icon}
+                        >
+                          <div className="mb-3 px-2">
+                            <h3 className="font-display text-base font-semibold text-foreground">
+                              Explore the Planets
+                            </h3>
+
+                            <p className="mt-1 text-xs text-foreground-secondary">
+                              Discover the worlds of our solar system.
+                            </p>
                           </div>
 
-                          <p className="font-display text-xs font-medium text-foreground">
-                            {item.name}
-                          </p>
+                          <div className="grid grid-cols-2 gap-2">
+                            {planets.map((planet) => (
+                              <Link
+                                key={planet.slug}
+                                href={`/solarSystem/planets/${planet.slug}`}
+                                onClick={closeMobileMenu}
+                                className="
+                                  group
+                                  min-w-0
+                                  rounded-lg
+                                  border
+                                  border-white/6
+                                  bg-white/[0.02]
+                                  p-3
+                                  transition-all duration-300
+                                  hover:border-primary-light/30
+                                  hover:bg-white/5
+                                "
+                              >
+                                <div
+                                  className="
+                                  mb-2
+                                  flex size-8
+                                  items-center justify-center
+                                  rounded-full
+                                  bg-primary/10
+                                  text-primary-light
+                                "
+                                >
+                                  ✦
+                                </div>
 
-                          <span className="mt-1 block text-[11px] leading-4 text-foreground-secondary">
-                            {item.description}
-                          </span>
-                        </Link>
-                      ))}
+                                <p className="font-display text-sm font-medium text-foreground">
+                                  {planet.name}
+                                </p>
+
+                                <span className="mt-1 block text-xs text-foreground-secondary">
+                                  Explore →
+                                </span>
+                              </Link>
+                            ))}
+                          </div>
+
+                          <Link
+                            href="/solarSystem/planets"
+                            onClick={closeMobileMenu}
+                            className="
+                              mt-3
+                              block
+                              border-t
+                              border-white/6
+                              pt-3
+                              text-sm
+                              font-medium
+                              text-primary-light
+                              transition-colors
+                              hover:text-foreground
+                            "
+                          >
+                            View all planets →
+                          </Link>
+                        </div>
+                      )}
                     </div>
 
+                    {/* ================= DISCOVER ================= */}
+
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() => setMobileDiscoverOpen((prev) => !prev)}
+                        aria-expanded={mobileDiscoverOpen}
+                        className="
+                          flex w-full
+                          items-center justify-between
+                          rounded-xl
+                          px-4 py-3
+                          text-sm
+                          text-foreground
+                          transition-colors
+                          hover:bg-white/5
+                        "
+                      >
+                        <span>Discover</span>
+
+                        <ChevronDown
+                          size={17}
+                          className={`
+                            text-primary-light
+                            transition-transform duration-300
+                            ${mobileDiscoverOpen ? "rotate-180" : ""}
+                          `}
+                        />
+                      </button>
+
+                      {mobileDiscoverOpen && (
+                        <div
+                          className="
+                            mt-2
+                            rounded-xl
+                            border
+                            border-white/6
+                            bg-white/[0.02]
+                            p-3
+                          "
+                        >
+                          <div className="mb-4 px-2">
+                            <h3 className="font-display text-base font-semibold text-foreground">
+                              Discover
+                            </h3>
+
+                            <p className="mt-1 text-xs leading-5 text-foreground-secondary">
+                              Explore the wonders, mysteries, and phenomena of the
+                              universe.
+                            </p>
+
+                            <p className="mt-2 text-[10px] font-medium uppercase tracking-[0.2em] text-primary-light">
+                              Explore the Cosmos
+                            </p>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2">
+                            {discoveries.map((item) => (
+                              <Link
+                                key={item.slug}
+                                href={item.href ?? `/discover/${item.slug}`}
+                                onClick={closeMobileMenu}
+                                className="
+                                  group
+                                  min-w-0
+                                  rounded-lg
+                                  border
+                                  border-white/6
+                                  bg-white/[0.02]
+                                  p-3
+                                  transition-all duration-300
+                                  hover:border-primary-light/30
+                                  hover:bg-white/5
+                                "
+                              >
+                                <div
+                                  className="
+                                  mb-2
+                                  flex size-8
+                                  items-center justify-center
+                                  rounded-full
+                                  bg-primary/10
+                                  text-base
+                                  text-primary-light
+                                  transition-transform duration-300
+                                  group-hover:scale-110
+                                "
+                                >
+                                  {item.icon}
+                                </div>
+
+                                <p className="font-display text-xs font-medium text-foreground">
+                                  {item.name}
+                                </p>
+
+                                <span className="mt-1 block text-[11px] leading-4 text-foreground-secondary">
+                                  {item.description}
+                                </span>
+                              </Link>
+                            ))}
+                          </div>
+
+                          <Link
+                            href="/discover"
+                            onClick={closeMobileMenu}
+                            className="
+                              mt-3
+                              block
+                              border-t
+                              border-white/6
+                              pt-3
+                              text-sm
+                              font-medium
+                              text-primary-light
+                              transition-colors
+                              hover:text-foreground
+                            "
+                          >
+                            View all discoveries →
+                          </Link>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* ================= ABOUT ================= */}
+
                     <Link
-                      href="/discover"
+                      href="/about"
                       onClick={closeMobileMenu}
                       className="
-                        mt-3
-                        block
-                        border-t
-                        border-white/6
-                        pt-3
+                        rounded-xl
+                        px-4 py-3
                         text-sm
-                        font-medium
-                        text-primary-light
+                        text-foreground
                         transition-colors
-                        hover:text-foreground
+                        hover:bg-white/5
                       "
                     >
-                      View all discoveries →
+                      About
+                    </Link>
+
+                    {/* ================= EXPLORE ================= */}
+
+                    <Link
+                      href="/explore"
+                      onClick={closeMobileMenu}
+                      className="
+                        mt-2
+                        rounded-full
+                        bg-primary
+                        px-5 py-3
+                        text-center
+                        text-sm
+                        font-medium
+                        text-background
+                        transition-all
+                        hover:bg-primary-hover
+                      "
+                    >
+                      Explore →
                     </Link>
                   </div>
-                )}
-              </div>
-
-              {/* ================= ABOUT ================= */}
-
-              <Link
-                href="/about"
-                onClick={closeMobileMenu}
-                className="
-                  rounded-xl
-                  px-4 py-3
-                  text-sm
-                  text-foreground
-                  transition-colors
-                  hover:bg-white/5
-                "
-              >
-                About
-              </Link>
-
-              {/* ================= EXPLORE ================= */}
-
-              <Link
-                href="/explore"
-                onClick={closeMobileMenu}
-                className="
-                  mt-2
-                  rounded-full
-                  bg-primary
-                  px-5 py-3
-                  text-center
-                  text-sm
-                  font-medium
-                  text-background
-                  transition-all
-                  hover:bg-primary-hover
-                "
-              >
-                Explore →
-              </Link>
-            </div>
-          </div>
-        </div>
-      )}
+                </div>
+         </div>,
+    document.body
+  )}
     </nav>
   );
 }

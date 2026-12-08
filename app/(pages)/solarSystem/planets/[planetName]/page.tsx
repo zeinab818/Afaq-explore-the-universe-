@@ -18,6 +18,8 @@ import Image from "next/image";
 import PlanetsMoons from "@/components/ui/Planets/PlanetsMoons";
 import AppErrorPage from "@/app/error";
 import PlanetStat from "@/components/ui/PlanetStat/PlanetStat";
+
+
 export default function PlanetDetails() {
   const params = useParams<{ planetName: string }>();
   const router = useRouter();
