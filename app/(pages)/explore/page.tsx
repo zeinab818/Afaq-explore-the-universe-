@@ -2125,7 +2125,7 @@ function ExplorerHUD({
   return (
     <>
       {/* Explorer Info */}
-      <div className="pointer-events-none fixed left-3 top-40 z-20 md:left-20 md:top-24">
+      <div className="pointer-events-none fixed left-3 top-40moon z-20 md:left-20 md:top-24">
         <div className="rounded-xl border border-white/10 bg-[#0d111c]/75 px-3 py-2 backdrop-blur-xl md:px-4 md:py-3">
           <p className="text-[9px] uppercase tracking-[0.2em] text-[#e7c98b] md:text-[10px] md:tracking-[0.35em]">
             Āfāq Explorer

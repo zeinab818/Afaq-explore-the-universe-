@@ -437,9 +437,12 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
             min-h-screen
             max-w-7xl
             items-center
-            px-6
-            py-32
+            px-4
+            py-20
+            sm:px-6
+            sm:py-24
             lg:px-8
+            lg:py-32
           "
         >
           <div
@@ -447,7 +450,8 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
               grid
               w-full
               items-center
-              gap-16
+              gap-8
+              sm:gap-12
               lg:grid-cols-[1fr_0.9fr]
               lg:gap-8
             "
@@ -459,7 +463,8 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
             <div className="relative z-20">
               <div
                 className="
-                  mb-6
+                  mb-4
+                  sm:mb-6
                   flex
                   items-center
                   gap-3
@@ -477,9 +482,10 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
               <h1
                 className="
                   font-display
-                  text-6xl
+                  text-5xl
                   font-semibold
                   tracking-[-0.04em]
+                  sm:text-6xl
                   md:text-8xl
                   lg:text-9xl
                 "
@@ -504,7 +510,8 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
 
               <p
                 className="
-                  mt-7
+                  mt-5
+                  sm:mt-7
                   max-w-2xl
                   text-base
                   leading-8
@@ -519,7 +526,8 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
 
               <div
                 className="
-                  mt-9
+                  mt-6
+                  sm:mt-9
                   flex
                   flex-wrap
                   gap-x-8
@@ -563,7 +571,7 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
 
               {/* Main badges */}
 
-              <div className="mt-9 flex flex-wrap gap-3">
+              <div className="mt-6 flex flex-wrap gap-2 sm:mt-9 sm:gap-3">
                 <MoonBadge>{localizedPhaseName}</MoonBadge>
 
                 <MoonBadge>
@@ -625,9 +633,11 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
               className="
                 relative
                 flex
-                min-h-130
+                min-h-[20rem]
                 items-center
                 justify-center
+                sm:min-h-[24rem]
+                lg:min-h-130
               "
             >
               <MoonVisual
@@ -643,8 +653,8 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
           OVERVIEW
       ====================================================== */}
 
-      <section className="border-t border-white/6 py-24">
-        <div className="mx-auto max-w-7xl px-6 lg:px-8">
+      <section className="border-t border-white/6 py-16 sm:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
             eyebrow={isRtl ? "نظرةٌ عامة على القمر" : "Lunar Overview"}
             title={isRtl ? "القمر في هذه اللحظة" : "The Moon right now"}
@@ -698,8 +708,8 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
           SKY POSITION
       ====================================================== */}
 
-      <section className="border-t border-white/6 py-24">
-        <div className="mx-auto max-w-7xl px-6 lg:px-8">
+      <section className="border-t border-white/6 py-16 sm:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
             eyebrow={isRtl ? "الموقع في السماء" : "Sky Position"}
             title={isRtl ? "أين يقع القمر الآن؟" : "Where is the Moon?"}
@@ -727,7 +737,9 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
             <div
               className="
                 relative
-                min-h-145
+                min-h-[26rem]
+                sm:min-h-[34rem]
+                lg:min-h-145
                 overflow-hidden
                 border-b
                 border-white/6
@@ -762,8 +774,12 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
                   absolute
                   bottom-[15%]
                   left-1/2
-                  h-110
-                  w-220
+                  h-52
+                  w-[140%]
+                  sm:h-85
+                  sm:w-170
+                  lg:h-110
+                  lg:w-220
                   -translate-x-1/2
                   rounded-t-[880px]
                   border
@@ -777,8 +793,12 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
                   absolute
                   bottom-[15%]
                   left-1/2
-                  h-85
-                  w-170
+                  h-40
+                  w-[110%]
+                  sm:h-65
+                  sm:w-140
+                  lg:h-85
+                  lg:w-170
                   -translate-x-1/2
                   rounded-t-[680px]
                   border
@@ -792,8 +812,12 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
                   absolute
                   bottom-[15%]
                   left-1/2
-                  h-60
-                  w-120
+                  h-28
+                  w-[80%]
+                  sm:h-45
+                  sm:w-100
+                  lg:h-60
+                  lg:w-120
                   -translate-x-1/2
                   rounded-t-[480px]
                   border
@@ -807,8 +831,12 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
                   absolute
                   bottom-[15%]
                   left-1/2
-                  h-32.5
-                  w-65
+                  h-16
+                  w-[45%]
+                  sm:h-24
+                  sm:w-55
+                  lg:h-32.5
+                  lg:w-65
                   -translate-x-1/2
                   rounded-t-[260px]
                   border
@@ -936,8 +964,12 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
                   absolute
                   left-1/2
                   bottom-[15%]
-                  h-95
-                  w-190
+                  h-14
+                  w-[86%]
+                  sm:h-20
+                  sm:w-140
+                  lg:h-95
+                  lg:w-190
                   -translate-x-1/2
                 "
               >
@@ -969,14 +1001,16 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
               <div
                 className="
                   absolute
-                  start-6
-                  top-6
+                  start-4
+                  top-4
                   rounded-2xl
                   border
                   border-white/[0.07]
                   bg-black/20
-                  px-5
-                  py-4
+                  px-3
+                  py-2.5
+                  sm:px-5
+                  sm:py-4
                   backdrop-blur-xl
                 "
               >
@@ -984,7 +1018,8 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
                   className="
                     text-[9px]
                     uppercase
-                    tracking-[0.22em]
+                    tracking-[0.12em]
+                    sm:tracking-[0.22em]
                     text-foreground-muted
                   "
                 >
@@ -1005,20 +1040,25 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
               <div
                 className="
                   absolute
-                  end-6
-                  top-6
+                  end-4
+                  top-4
                   flex
                   items-center
-                  gap-3
+                  gap-2
                   rounded-full
                   border
                   border-white/[0.07]
                   bg-black/20
-                  px-4
-                  py-2.5
-                  text-[10px]
+                  px-3
+                  py-2
+                  text-[8px]
                   uppercase
-                  tracking-[0.16em]
+                  tracking-[0.1em]
+                  sm:gap-3
+                  sm:px-4
+                  sm:py-2.5
+                  sm:text-[10px]
+                  sm:tracking-[0.16em]
                   backdrop-blur-xl
                 "
               >
@@ -1093,8 +1133,8 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
           MOONRISE / MOONSET
       ====================================================== */}
 
-      <section className="border-t border-white/6 py-24">
-        <div className="mx-auto max-w-7xl px-6 lg:px-8">
+      <section className="border-t border-white/6 py-16 sm:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
             eyebrow={isRtl ? "الحركة اليومية" : "Daily Motion"}
             title={
@@ -1132,8 +1172,8 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
       ====================================================== */}
 
       {zodiac && (
-        <section className="border-t border-white/6 py-24">
-          <div className="mx-auto max-w-7xl px-6 lg:px-8">
+        <section className="border-t border-white/6 py-16 sm:py-24">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <SectionHeading
               eyebrow={isRtl ? "الإحداثيات السماوية" : "Celestial Coordinates"}
               title={isRtl ? "القمر في البروج السماوية" : "The Moon in the Zodiac"}
@@ -1229,8 +1269,8 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
       ====================================================== */}
 
       {traditionalMoon && (
-        <section className="border-t border-white/6 py-24">
-          <div className="mx-auto max-w-7xl px-6 lg:px-8">
+        <section className="border-t border-white/6 py-16 sm:py-24">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <SectionHeading
               eyebrow={isRtl ? "التقليد القمري" : "Lunar Tradition"}
               title={traditionalMoon.name}
@@ -1270,8 +1310,8 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
       {/* UPCOMING PHASES */}
 
       {upcomingPhases.length > 0 && (
-        <section className="border-t border-white/6 py-24">
-          <div className="mx-auto max-w-7xl px-6 lg:px-8">
+        <section className="border-t border-white/6 py-16 sm:py-24">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <SectionHeading
               eyebrow={isRtl ? "الدورة القمرية" : "Lunar Cycle"}
               title={
@@ -1341,8 +1381,8 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
       ====================================================== */}
 
       {moonEvents.length > 0 && (
-        <section className="border-t border-white/6 py-24">
-          <div className="mx-auto max-w-7xl px-6 lg:px-8">
+        <section className="border-t border-white/6 py-16 sm:py-24">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <SectionHeading
               eyebrow={isRtl ? "بدورٌ بارزة" : "Notable Full Moons"}
               title={
@@ -1376,8 +1416,8 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
       ====================================================== */}
 
       {eclipse && (
-        <section className="border-t border-white/6 py-24">
-          <div className="mx-auto max-w-7xl px-6 lg:px-8">
+        <section className="border-t border-white/6 py-16 sm:py-24">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <SectionHeading
               eyebrow={isRtl ? "ظاهرةٌ فلكية" : "Celestial Event"}
               title={isRtl ? "خسوف القمر" : "Lunar Eclipse"}
@@ -1482,7 +1522,7 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
           OTHER MOONS
       ====================================================== */}
 
-      <section className="border-t border-white/6 py-24">
+      <section className="border-t border-white/6 py-16 sm:py-24">
         <OthersMoons />
       </section>
 
@@ -1491,7 +1531,7 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
       ====================================================== */}
 
       <section className="border-t border-white/6 py-16">
-        <div className="mx-auto max-w-7xl px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div
             className="
               flex
@@ -1545,10 +1585,14 @@ function MoonVisual({
         relative
         z-10
         flex
-        h-125
-        w-125
+        h-80
+        w-80
         items-center
         justify-center
+        sm:h-100
+        sm:w-100
+        lg:h-125
+        lg:w-125
       "
     >
       {/* Main glow */}
@@ -1557,8 +1601,10 @@ function MoonVisual({
         className="
           pointer-events-none
           absolute
-          h-75
-          w-75
+          h-60
+          w-60
+          sm:h-75
+          sm:w-75
           rounded-full
           bg-indigo-200/9
           blur-[100px]
@@ -1572,8 +1618,12 @@ function MoonVisual({
         className="
           pointer-events-none
           absolute
-          h-97.5
-          w-97.5
+          h-64
+          w-64
+          sm:h-80
+          sm:w-80
+          lg:h-97.5
+          lg:w-97.5
           rounded-full
           border
           border-indigo-200/9
@@ -1585,8 +1635,12 @@ function MoonVisual({
         className="
           pointer-events-none
           absolute
-          h-117.5
-          w-170
+          h-72
+          w-100
+          sm:h-90
+          sm:w-130
+          lg:h-117.5
+          lg:w-170
           -rotate-28
           rounded-[50%]
           border
@@ -1600,10 +1654,12 @@ function MoonVisual({
       <div
         className="
           relative
-          h-72
-          w-72
+          h-56
+          w-56
           overflow-hidden
           rounded-full
+          sm:h-72
+          sm:w-72
           md:h-96
           md:w-96
         "
@@ -1958,7 +2014,7 @@ function SectionHeading({
   description: string;
 }) {
   return (
-    <div className="mb-12 max-w-3xl">
+    <div className="mb-8 max-w-3xl sm:mb-12">
       <p
         className="
           text-xs
@@ -2016,7 +2072,7 @@ function MoonStat({
         border-b
         border-white/6
         bg-background/50
-        p-7
+        p-5 sm:p-7
         transition-all
         duration-300
         hover:bg-indigo-400/[0.035]
@@ -2079,7 +2135,7 @@ function MoonSkyStat({
       className="
         border-b
         border-white/6
-        p-7
+        p-5 sm:p-7
         transition-all
         duration-300
         hover:bg-indigo-400/25
@@ -2141,7 +2197,7 @@ function MoonInfoCard({
         border
         border-white/6
         bg-white/[0.018]
-        p-7
+        p-5 sm:p-7
         backdrop-blur-xl
         transition-all
         duration-300
@@ -2233,7 +2289,7 @@ function EventCard({
         border
         border-white/6
         bg-white/[0.018]
-        p-8
+        p-5 sm:p-8
         backdrop-blur-xl
         transition-all
         duration-300
@@ -2365,7 +2421,7 @@ function MoonEventCard({
         border
         border-white/6
         bg-white/[0.018]
-        p-7
+        p-5 sm:p-7
         backdrop-blur-xl
         transition-all
         duration-300
