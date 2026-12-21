@@ -1078,7 +1078,7 @@ function ExplorerMouseLook({
     const handlePointerDown = (
       event: PointerEvent,
     ) => {
-      if (disabled) return;
+      if (disabled || event.pointerType !== "mouse") return;
 
       /*
         Lock the mouse only after
@@ -1196,6 +1196,318 @@ function ExplorerMouseLook({
 
   return null;
 }
+
+
+/* =========================================================
+   MOBILE JOYSTICK
+========================================================= */
+
+type MobileMovement = {
+  x: number;
+  y: number;
+  vertical: number;
+  boost: boolean;
+};
+
+function MobileJoystick({
+  movementRef,
+}: {
+  movementRef: React.MutableRefObject<MobileMovement>;
+}) {
+  const [stick, setStick] = useState({
+    x: 0,
+    y: 0,
+    active: false,
+  });
+
+  const pointerId = useRef<number | null>(null);
+
+  const updateJoystick = (
+    event: React.PointerEvent<HTMLDivElement>
+  ) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+
+    const radius = rect.width * 0.32;
+
+    let dx = (event.clientX - centerX) / radius;
+    let dy = (event.clientY - centerY) / radius;
+
+    const length = Math.sqrt(dx * dx + dy * dy);
+
+    if (length > 1) {
+      dx /= length;
+      dy /= length;
+    }
+
+    movementRef.current.x = dx;
+    movementRef.current.y = dy;
+
+    setStick({
+      x: dx,
+      y: dy,
+      active: true,
+    });
+  };
+
+  const handlePointerDown = (
+    event: React.PointerEvent<HTMLDivElement>
+  ) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (pointerId.current !== null) return;
+
+    pointerId.current = event.pointerId;
+
+    event.currentTarget.setPointerCapture(event.pointerId);
+
+    updateJoystick(event);
+  };
+
+  const handlePointerMove = (
+    event: React.PointerEvent<HTMLDivElement>
+  ) => {
+    if (pointerId.current !== event.pointerId) return;
+
+    event.preventDefault();
+    updateJoystick(event);
+  };
+
+  const releaseJoystick = (
+    event: React.PointerEvent<HTMLDivElement>
+  ) => {
+    if (pointerId.current !== event.pointerId) return;
+
+    pointerId.current = null;
+
+    movementRef.current.x = 0;
+    movementRef.current.y = 0;
+
+    setStick({
+      x: 0,
+      y: 0,
+      active: false,
+    });
+  };
+
+  return (
+    <div
+      data-mobile-control
+      className="fixed bottom-8 left-6 z-40 touch-none select-none md:hidden"
+    >
+      <div
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={releaseJoystick}
+        onPointerCancel={releaseJoystick}
+        className="relative flex h-32 w-32 items-center justify-center rounded-full border border-[#e7c98b]/30 bg-[#0d111c]/50 shadow-[0_0_35px_#0008] backdrop-blur-md"
+        style={{ touchAction: "none" }}
+      >
+        <div className="absolute h-20 w-20 rounded-full border border-white/10" />
+
+        <div
+          className="absolute flex h-12 w-12 items-center justify-center rounded-full border border-[#e7c98b]/60 bg-[#e7c98b]/20 shadow-lg"
+          style={{
+            transform: `translate(${stick.x * 30}px, ${stick.y * 30}px)`,
+            transition: stick.active ? "none" : "transform 150ms ease-out",
+          }}
+        >
+          <div className="h-3 w-3 rounded-full bg-[#e7c98b]" />
+        </div>
+
+        <span className="pointer-events-none absolute -top-5 text-[9px] uppercase tracking-widest text-white/40">
+          Move
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/* =========================================================
+   MOBILE LOOK CONTROLS
+========================================================= */
+
+function MobileLookControls({
+  disabled,
+}: {
+  disabled: boolean;
+}) {
+  const { camera } = useThree();
+
+  const pointer = useRef({
+    id: -1,
+    x: 0,
+    y: 0,
+  });
+
+  const yaw = useRef(0);
+  const pitch = useRef(0);
+
+  useEffect(() => {
+    const down = (event: PointerEvent) => {
+      if (disabled || event.pointerType === "mouse") return;
+
+      const target = event.target as HTMLElement;
+
+      if (
+        target.closest("[data-mobile-control]") ||
+        target.closest("[data-planet-search]")
+      ) {
+        return;
+      }
+
+      // Right side of the screen is reserved for looking.
+      if (event.clientX < window.innerWidth * 0.45) return;
+
+      if (pointer.current.id !== -1) return;
+
+      pointer.current = {
+        id: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+      };
+
+      yaw.current = camera.rotation.y;
+      pitch.current = camera.rotation.x;
+    };
+
+    const move = (event: PointerEvent) => {
+      if (
+        disabled ||
+        event.pointerId !== pointer.current.id
+      ) return;
+
+      const dx = event.clientX - pointer.current.x;
+      const dy = event.clientY - pointer.current.y;
+
+      yaw.current -= dx * 0.004;
+      pitch.current -= dy * 0.004;
+
+      pitch.current = THREE.MathUtils.clamp(
+        pitch.current,
+        -Math.PI / 2 + 0.05,
+        Math.PI / 2 - 0.05
+      );
+
+      camera.rotation.set(
+        pitch.current,
+        yaw.current,
+        0
+      );
+
+      pointer.current.x = event.clientX;
+      pointer.current.y = event.clientY;
+    };
+
+    const end = (event: PointerEvent) => {
+      if (event.pointerId === pointer.current.id) {
+        pointer.current.id = -1;
+      }
+    };
+
+    window.addEventListener("pointerdown", down);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", end);
+
+    return () => {
+      window.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("pointercancel", end);
+    };
+  }, [camera, disabled]);
+
+  useEffect(() => {
+    if (disabled) pointer.current.id = -1;
+  }, [disabled]);
+
+  return null;
+}
+
+/* =========================================================
+   MOBILE ACTION BUTTONS
+========================================================= */
+
+function MobileActionButtons({
+  movementRef,
+  targetedPlanet,
+  onExplore,
+}: {
+  movementRef: React.MutableRefObject<MobileMovement>;
+  targetedPlanet: string | null;
+  onExplore: (planet: string) => void;
+}) {
+  const setVertical = (value: number) => {
+    movementRef.current.vertical = value;
+  };
+
+  return (
+    <div
+      data-mobile-control
+      className="fixed bottom-8 right-6 z-40 flex flex-col items-end gap-3 md:hidden"
+    >
+      <div className="flex gap-2">
+        <button
+          onPointerDown={(e) => {
+            e.preventDefault();
+            setVertical(1);
+          }}
+          onPointerUp={() => setVertical(0)}
+          onPointerCancel={() => setVertical(0)}
+          onPointerLeave={() => setVertical(0)}
+          className="flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-[#0d111c]/75 text-xl text-white backdrop-blur-lg"
+        >
+          ↑
+        </button>
+
+        <button
+          onPointerDown={(e) => {
+            e.preventDefault();
+            setVertical(-1);
+          }}
+          onPointerUp={() => setVertical(0)}
+          onPointerCancel={() => setVertical(0)}
+          onPointerLeave={() => setVertical(0)}
+          className="flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-[#0d111c]/75 text-xl text-white backdrop-blur-lg"
+        >
+          ↓
+        </button>
+      </div>
+
+      <button
+        onPointerDown={() => {
+          movementRef.current.boost = true;
+        }}
+        onPointerUp={() => {
+          movementRef.current.boost = false;
+        }}
+        onPointerCancel={() => {
+          movementRef.current.boost = false;
+        }}
+        onPointerLeave={() => {
+          movementRef.current.boost = false;
+        }}
+        className="rounded-full border border-[#e7c98b]/40 bg-[#e7c98b]/15 px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#e7c98b] backdrop-blur-lg"
+      >
+        Boost
+      </button>
+
+      {targetedPlanet && (
+        <button
+          onClick={() => onExplore(targetedPlanet)}
+          className="rounded-full bg-[#e7c98b] px-6 py-3 text-xs font-bold uppercase tracking-widest text-[#070a12] shadow-[0_0_20px_#e7c98b55]"
+        >
+          Explore {targetedPlanet}
+        </button>
+      )}
+    </div>
+  );
+}
+
 /* =========================================================
    SEARCH CONTROLLER
 ========================================================= */
@@ -1318,15 +1630,17 @@ function PlanetSearchController({
    SPACESHIP CONTROLS
 ========================================================= */
 
+
 function SpaceshipControls({
   searchActive,
   stopMovement,
+  movementRef,
 }: {
   searchActive: boolean;
   stopMovement: boolean;
+  movementRef: React.MutableRefObject<MobileMovement>;
 }) {
-  const { camera } =
-    useThree();
+  const { camera } = useThree();
 
   const keys = useRef({
     KeyW: false,
@@ -1337,179 +1651,126 @@ function SpaceshipControls({
     ShiftLeft: false,
   });
 
-  const velocity =
-    useRef(
-      new THREE.Vector3(),
-    );
+  const velocity = useRef(new THREE.Vector3());
 
   useEffect(() => {
-    const down = (
-      event: KeyboardEvent,
-    ) => {
-      const target =
-        event.target as HTMLElement;
+    const down = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement;
 
       if (
-        target.tagName ===
-          "INPUT" ||
-        target.tagName ===
-          "TEXTAREA"
-      ) {
-        return;
-      }
+        target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA"
+      ) return;
 
-      if (
-        event.code in
-        keys.current
-      ) {
+      if (event.code in keys.current) {
         keys.current[
           event.code as keyof typeof keys.current
         ] = true;
       }
     };
 
-    const up = (
-      event: KeyboardEvent,
-    ) => {
-      if (
-        event.code in
-        keys.current
-      ) {
+    const up = (event: KeyboardEvent) => {
+      if (event.code in keys.current) {
         keys.current[
           event.code as keyof typeof keys.current
         ] = false;
       }
     };
 
-    window.addEventListener(
-      "keydown",
-      down,
-    );
+    const reset = () => {
+      Object.keys(keys.current).forEach((key) => {
+        keys.current[key as keyof typeof keys.current] = false;
+      });
+    };
 
-    window.addEventListener(
-      "keyup",
-      up,
-    );
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    window.addEventListener("blur", reset);
 
     return () => {
-      window.removeEventListener(
-        "keydown",
-        down,
-      );
-
-      window.removeEventListener(
-        "keyup",
-        up,
-      );
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+      window.removeEventListener("blur", reset);
     };
   }, []);
 
-  useFrame((_, delta) => {
-    if (
-      searchActive ||
-      stopMovement
-    ) {
-      velocity.current.set(
-        0,
-        0,
-        0,
-      );
+  useEffect(() => {
+    if (searchActive || stopMovement) {
+      velocity.current.set(0, 0, 0);
+      movementRef.current = {
+        x: 0,
+        y: 0,
+        vertical: 0,
+        boost: false,
+      };
+    }
+  }, [searchActive, stopMovement, movementRef]);
 
+  useFrame((_, delta) => {
+    const mobile = movementRef.current;
+
+    if (searchActive || stopMovement) {
+      velocity.current.set(0, 0, 0);
       return;
     }
 
-    const direction =
-      new THREE.Vector3();
+    const direction = new THREE.Vector3();
+    const right = new THREE.Vector3();
 
-    const right =
-      new THREE.Vector3();
+    camera.getWorldDirection(direction);
 
-    camera.getWorldDirection(
-      direction,
-    );
+    right.crossVectors(direction, camera.up).normalize();
 
-    right
-      .crossVectors(
-        direction,
-        camera.up,
-      )
-      .normalize();
+    const movement = new THREE.Vector3();
 
-    const movement =
-      new THREE.Vector3();
+    // Keyboard
+    if (keys.current.KeyW) movement.add(direction);
+    if (keys.current.KeyS) movement.sub(direction);
+    if (keys.current.KeyD) movement.add(right);
+    if (keys.current.KeyA) movement.sub(right);
 
-    if (keys.current.KeyW) {
-      movement.add(
-        direction,
-      );
-    }
+    if (keys.current.Space) movement.y += 1;
+    if (keys.current.ShiftLeft) movement.y -= 1;
 
-    if (keys.current.KeyS) {
-      movement.sub(
-        direction,
-      );
-    }
+    // Mobile joystick
+    movement.addScaledVector(right, mobile.x);
+    movement.addScaledVector(direction, -mobile.y);
+    movement.y += mobile.vertical;
 
-    if (keys.current.KeyD) {
-      movement.add(right);
-    }
-
-    if (keys.current.KeyA) {
-      movement.sub(right);
-    }
-
-    if (keys.current.Space) {
-      movement.y += 1;
-    }
-
-    if (keys.current.ShiftLeft) {
-      movement.y -= 1;
-    }
-
-    if (
-      movement.lengthSq() > 0
-    ) {
+    if (movement.lengthSq() > 1) {
       movement.normalize();
+    }
 
-      const targetSpeed =
-        keys.current.ShiftLeft
-          ? MOVEMENT_SPEED * 3
-          : MOVEMENT_SPEED;
+    const isBoosting =
+      keys.current.ShiftLeft || mobile.boost;
 
-      const targetVelocity =
-        movement.multiplyScalar(
-          targetSpeed,
-        );
+    const targetSpeed = isBoosting
+      ? MOVEMENT_SPEED * 3
+      : MOVEMENT_SPEED;
+
+    if (movement.lengthSq() > 0) {
+      const targetVelocity = movement.multiplyScalar(targetSpeed);
 
       velocity.current.lerp(
         targetVelocity,
-        1 -
-          Math.exp(
-            -6 * delta,
-          ),
+        1 - Math.exp(-6 * delta)
       );
     } else {
       velocity.current.lerp(
-        new THREE.Vector3(
-          0,
-          0,
-          0,
-        ),
-        1 -
-          Math.exp(
-            -4 * delta,
-          ),
+        new THREE.Vector3(),
+        1 - Math.exp(-4 * delta)
       );
     }
 
     camera.position.addScaledVector(
       velocity.current,
-      delta,
+      delta
     );
   });
 
   return null;
 }
+
 
 /* =========================================================
    PLANET SEARCH
@@ -1710,12 +1971,14 @@ function ExplorerScene({
   onTargetPlanet,
   searchPlanet,
   searchActive,
+  movementRef,
 }: {
   onTargetPlanet: (
     planet: string | null,
   ) => void;
   searchPlanet: string | null;
   searchActive: boolean;
+  movementRef: React.MutableRefObject<MobileMovement>;
 }) {
   const [
     stopMovement,
@@ -1829,19 +2092,20 @@ function ExplorerScene({
         color="#8fa3d6"
       />
 
+      
       <SpaceshipControls
-        searchActive={
-          searchActive
-        }
-        stopMovement={
-          stopMovement
-        }
+        searchActive={searchActive}
+        stopMovement={stopMovement}
+        movementRef={movementRef}
       />
+    
 
       <ExplorerMouseLook
-        disabled={
-          searchActive
-        }
+        disabled={searchActive}
+      />
+
+      <MobileLookControls
+        disabled={searchActive}
       />
     </>
   );
@@ -1851,6 +2115,8 @@ function ExplorerScene({
    HUD
 ========================================================= */
 
+
+
 function ExplorerHUD({
   targetedPlanet,
 }: {
@@ -1858,58 +2124,46 @@ function ExplorerHUD({
 }) {
   return (
     <>
-      {/* Top left */}
-
-      <div className="pointer-events-none fixed left-20 top-24 z-20">
-        <div className="rounded-2xl border border-white/10 bg-[#0d111c]/75 px-4 py-3 backdrop-blur-xl">
-          <p className="text-[10px] uppercase tracking-[0.35em] text-[#e7c98b]">
+      {/* Explorer Info */}
+      <div className="pointer-events-none fixed left-3 top-40 z-20 md:left-20 md:top-24">
+        <div className="rounded-xl border border-white/10 bg-[#0d111c]/75 px-3 py-2 backdrop-blur-xl md:px-4 md:py-3">
+          <p className="text-[9px] uppercase tracking-[0.2em] text-[#e7c98b] md:text-[10px] md:tracking-[0.35em]">
             Āfāq Explorer
           </p>
-
-          <p className="mt-1 text-sm text-white/70">
+          <p className="mt-1 text-xs text-white/70 md:text-sm">
             Deep Space
           </p>
         </div>
       </div>
 
-
-
+      {/* Targeted Planet */}
       {targetedPlanet && (
-        <div className="pointer-events-none fixed left-1/2 top-[calc(50%+32px)] z-20 -translate-x-1/2">
-          <div className="rounded-full border border-[#e7c98b]/30 bg-[#0d111c]/80 px-4 py-2 text-center backdrop-blur-xl">
-            <p className="text-[10px] uppercase tracking-[0.3em] text-[#e7c98b]">
-              {
-                targetedPlanet
-              }
+        <div className="pointer-events-none fixed left-1/2 top-[calc(50%+35px)] z-20 w-max max-w-[80vw] -translate-x-1/2">
+          <div className="rounded-full border border-[#e7c98b]/30 bg-[#0d111c]/85 px-4 py-2 text-center backdrop-blur-xl">
+            <p className="truncate text-[9px] uppercase tracking-[0.2em] text-[#e7c98b] md:text-[10px] md:tracking-[0.3em]">
+              {targetedPlanet}
             </p>
-
-            <p className="mt-1 text-[9px] uppercase tracking-[0.2em] text-white/40">
-              Click to explore
+            <p className="mt-1 text-[8px] uppercase tracking-[0.15em] text-white/40 md:text-[9px]">
+              Tap to explore
             </p>
           </div>
         </div>
       )}
 
       {/* Crosshair */}
-
       <div className="pointer-events-none fixed left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2">
         <div
-          className={`relative h-8 w-8 transition-all duration-200 ${
-            targetedPlanet
-              ? "scale-110"
-              : "scale-100"
+          className={`relative h-7 w-7 transition-all duration-200 md:h-8 md:w-8 ${
+            targetedPlanet ? "scale-110" : "scale-100"
           }`}
         >
-          <span className="absolute left-1/2 top-0 h-3 w-px -translate-x-1/2 bg-white/50" />
-
-          <span className="absolute bottom-0 left-1/2 h-3 w-px -translate-x-1/2 bg-white/50" />
-
-          <span className="absolute left-0 top-1/2 h-px w-3 -translate-y-1/2 bg-white/50" />
-
-          <span className="absolute right-0 top-1/2 h-px w-3 -translate-y-1/2 bg-white/50" />
+          <span className="absolute left-1/2 top-0 h-2.5 w-px -translate-x-1/2 bg-white/50 md:h-3" />
+          <span className="absolute bottom-0 left-1/2 h-2.5 w-px -translate-x-1/2 bg-white/50 md:h-3" />
+          <span className="absolute left-0 top-1/2 h-px w-2.5 -translate-y-1/2 bg-white/50 md:w-3" />
+          <span className="absolute right-0 top-1/2 h-px w-2.5 -translate-y-1/2 bg-white/50 md:w-3" />
 
           <span
-            className={`absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-200 ${
+            className={`absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full ${
               targetedPlanet
                 ? "bg-[#e7c98b] shadow-[0_0_12px_#e7c98b]"
                 : "bg-[#e7c98b]"
@@ -1918,30 +2172,24 @@ function ExplorerHUD({
         </div>
       </div>
 
-      {/* Bottom Left */}
-
-      <div className="absolute bottom-6 left-6 rounded-xl border border-white/10 bg-black/30 px-4 py-3 backdrop-blur-sm">
+      {/* Desktop Controls */}
+      <div className="pointer-events-none fixed bottom-6 left-6 z-20 hidden rounded-xl border border-white/10 bg-[#0d111c]/70 px-4 py-3 backdrop-blur-xl md:block">
         <div className="flex gap-4 text-[10px] uppercase tracking-[0.18em] text-white/50">
-          <span>
-            <b className="text-white/80">
-              W A S D
-            </b>{" "}
-            Move
-          </span>
+          <span><b className="text-white/80">W A S D</b> Move</span>
+          <span><b className="text-white/80">Mouse</b> Look</span>
+          <span><b className="text-white/80">ESC</b> Exit</span>
+        </div>
+      </div>
 
-          <span>
-            <b className="text-white/80">
-              Mouse
-            </b>{" "}
-            Look
-          </span>
-
-          <span>
-            <b className="text-white/80">
-              ESC
-            </b>{" "}
-            Exit
-          </span>
+      {/* Mobile Hint - Top Right */}
+      <div className="pointer-events-none fixed right-3 top-40 z-20 md:hidden">
+        <div className="rounded-xl border border-white/10 bg-[#0d111c]/70 px-3 py-2 text-right backdrop-blur-xl">
+          <p className="text-[9px] text-white/60">
+            <span className="text-[#e7c98b]">Drag</span> to look
+          </p>
+          <p className="mt-1 text-[9px] text-white/60">
+            <span className="text-[#e7c98b]">Joystick</span> to move
+          </p>
         </div>
       </div>
     </>
@@ -1957,56 +2205,46 @@ function PlanetClickHandler({
   onExplore,
 }: {
   targetedPlanet: string | null;
-  onExplore: (
-    planet: string,
-  ) => void;
+  onExplore: (planet: string) => void;
 }) {
-  const targetedPlanetRef =
-    useRef<string | null>(
-      targetedPlanet,
-    );
+  const targetedPlanetRef = useRef(targetedPlanet);
 
   useEffect(() => {
-    targetedPlanetRef.current =
-      targetedPlanet;
+    targetedPlanetRef.current = targetedPlanet;
   }, [targetedPlanet]);
 
   useEffect(() => {
-    const handlePointerDown = (
-      event: PointerEvent,
-    ) => {
-      const target =
-        event.target as HTMLElement | null;
+    const handlePointerDown = (event: PointerEvent) => {
+      // Mobile uses the dedicated Explore button.
+      if (event.pointerType !== "mouse") return;
+
+      const target = event.target as HTMLElement | null;
 
       if (
-        target?.closest(
-          "[data-planet-search]",
-        )
+        target?.closest("[data-planet-search]") ||
+        target?.closest("[data-mobile-control]")
       ) {
         return;
       }
 
-      const planet =
-        targetedPlanetRef.current;
+      const planet = targetedPlanetRef.current;
 
       if (!planet) return;
 
-      onExplore(
-        planet.toLowerCase(),
-      );
+      onExplore(planet.toLowerCase());
     };
 
     window.addEventListener(
       "pointerdown",
       handlePointerDown,
-      true,
+      true
     );
 
     return () => {
       window.removeEventListener(
         "pointerdown",
         handlePointerDown,
-        true,
+        true
       );
     };
   }, [onExplore]);
@@ -2014,63 +2252,37 @@ function PlanetClickHandler({
   return null;
 }
 
+
 /* =========================================================
    PAGE
 ========================================================= */
-
 export default function ExplorerPage() {
-  const [mousePosition, setMousePosition] = useState({
-  x: 0,
-  y: 0,
-});
-useEffect(() => {
-  const handleMouseMove = (event: MouseEvent) => {
-    setMousePosition({
-      x: event.clientX,
-      y: event.clientY,
-    });
-  };
+  const router = useRouter();
 
-  window.addEventListener("mousemove", handleMouseMove);
+  const [mounted, setMounted] = useState(false);
 
-  return () => {
-    window.removeEventListener("mousemove", handleMouseMove);
-  };
-}, []);
-  const router =
-    useRouter();
+  const [targetedPlanet, setTargetedPlanet] =
+    useState<string | null>(null);
 
-  const [
-    mounted,
-    setMounted,
-  ] = useState(false);
+  const [searchPlanet, setSearchPlanet] =
+    useState<string | null>(null);
 
-  const handleExplore = (
-    planet: string,
-  ) => {
+  const [searchActive, setSearchActive] =
+    useState(false);
+
+  // Mobile joystick movement
+  const movementRef = useRef<MobileMovement>({
+    x: 0,
+    y: 0,
+    vertical: 0,
+    boost: false,
+  });
+
+  const handleExplore = (planet: string) => {
     router.push(
-      `/solarSystem/planets/${planet}`,
+      `/solarSystem/planets/${planet}`
     );
   };
-
-  const [
-    targetedPlanet,
-    setTargetedPlanet,
-  ] = useState<
-    string | null
-  >(null);
-
-  const [
-    searchPlanet,
-    setSearchPlanet,
-  ] = useState<
-    string | null
-  >(null);
-
-  const [
-    searchActive,
-    setSearchActive,
-  ] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -2078,64 +2290,68 @@ useEffect(() => {
 
   if (!mounted) {
     return (
-      <main className="min-h-screen bg-[#02030a]" />
+      <main className="h-[100dvh] w-full bg-[#02030a]" />
     );
   }
 
   return (
-  <main className="relative h-screen w-full overflow-hidden bg-[#02030a] cursor-none">
+    <main className="relative h-[100dvh] w-full overflow-hidden bg-[#02030a] select-none">
+
+      {/* Planet Search */}
       <PlanetSearch
         onSearch={(planet) => {
-          setSearchPlanet(
-            planet,
-          );
+          setSearchPlanet(planet);
         }}
-        onActiveChange={
-          setSearchActive
-        }
+        onActiveChange={setSearchActive}
       />
 
+      {/* 3D Solar System */}
       <Canvas
         shadows
-        dpr={[1, 2]}
+        dpr={[1, 1.5]}
+        gl={{
+          antialias: false,
+          powerPreference: "high-performance",
+        }}
         camera={{
-          position: [
-            0,
-            5,
-            38,
-          ],
-          fov: 60,
+          position: [0, 5, 38],
+          fov: 65,
           near: 0.1,
           far: 5000,
         }}
+        onCreated={({ gl }) => {
+          gl.domElement.style.touchAction = "none";
+        }}
       >
         <ExplorerScene
-          onTargetPlanet={
-            setTargetedPlanet
-          }
-          searchPlanet={
-            searchPlanet
-          }
-          searchActive={
-            searchActive
-          }
+          onTargetPlanet={setTargetedPlanet}
+          searchPlanet={searchPlanet}
+          searchActive={searchActive}
+          movementRef={movementRef}
         />
 
         <PlanetClickHandler
-          targetedPlanet={
-            targetedPlanet
-          }
-          onExplore={
-            handleExplore
-          }
+          targetedPlanet={targetedPlanet}
+          onExplore={handleExplore}
         />
       </Canvas>
 
+      {/* HUD */}
       <ExplorerHUD
-        targetedPlanet={
-          targetedPlanet
-        }
+        targetedPlanet={targetedPlanet}
       />
+
+      {/* Mobile Controls */}
+      <MobileJoystick
+        movementRef={movementRef}
+      />
+
+      <MobileActionButtons
+        movementRef={movementRef}
+        targetedPlanet={targetedPlanet}
+        onExplore={handleExplore}
+      />
+
     </main>
   );
 }
