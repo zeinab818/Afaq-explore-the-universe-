@@ -1,6 +1,8 @@
-import React from "react";
+"use client";
 
+import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   Card,
   CardDescription,
@@ -8,64 +10,64 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import Image from "next/image";
-import { CosmicItemsData } from "@/data/CosmicItemsData";
-
-
-
+import { useLanguage } from "@/lib/i18n/context";
+import { getLocalizedCosmicItems } from "@/lib/i18n/data";
 
 export default function CosmicOverview() {
-  return (
-    <section id="cosmicOverview" className= "relative w-full px-6 py-24 md:px-10 lg:px-16">
+  const { locale, dict, isRtl } = useLanguage();
+  const items = getLocalizedCosmicItems(locale);
 
+  return (
+    <section
+      id="cosmicOverview"
+      className="relative w-full px-6 py-24 md:px-10 lg:px-16"
+    >
       {/* Section Heading */}
-      <div className="mx-auto mb-14 max-w-3xl text-center ">
-        <p className="mb-3 text-md bg- uppercase tracking-[0.35em] text-primary">
-          Explore the Cosmos
+      <div className="mx-auto mb-14 max-w-3xl text-center">
+        <p className="mb-3 text-md uppercase tracking-[0.35em] text-primary">
+          {dict.home.overviewEyebrow}
         </p>
 
         <h2 className="text-4xl font-semibold tracking-tight md:text-5xl">
-          Discover the Universe
+          {dict.home.overviewTitle}
         </h2>
 
-        <p className="mt-5 text-muted-foregrounmdd md:text-lg">
-          From planets and stars to distant galaxies, explore the wonders
-          that shape our universe.
+        <p className="mt-5 text-foreground-secondary md:text-lg">
+          {dict.home.overviewDescription}
         </p>
       </div>
 
       {/* Cosmic Cards */}
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {CosmicItemsData.map((item) => (
+        {items.map((item) => (
           <Card
-            key={item.title}
-            className="group relative overflow-hidden border-white/10 bg-white/4 p-0 backdrop-blur-md transition-all duration-500  hover:border-white/20 hover:bg-white/[0.07] hover:shadow-2xl"
+            key={item.href}
+            className="group relative overflow-hidden border-white/10 bg-white/4 p-0 backdrop-blur-md transition-all duration-500 hover:border-white/20 hover:bg-white/[0.07] hover:shadow-2xl"
           >
             {/* Image */}
-              <Link href={item.href || "#"}>
-                <div className="relative aspect-4/3 overflow-hidden cursor-pointer">
-                    <Image
-                      src={item.image}
-                      alt={item.title}
-                      fill
-                      className="object-cover  transition-transform duration-700 group-hover:scale-110"
-                    />
-              
+            <Link href={item.href || "#"}>
+              <div className="relative aspect-4/3 overflow-hidden cursor-pointer">
+                <Image
+                  src={item.image}
+                  alt={item.title}
+                  fill
+                  className="object-cover transition-transform duration-700 group-hover:scale-110"
+                />
 
-                  {/* Image Overlay */}
-                  <div className="absolute inset-0 bg-linear-to-t from-black via-black/20 to-transparent" />
+                {/* Image Overlay */}
+                <div className="absolute inset-0 bg-linear-to-t from-black via-black/20 to-transparent" />
 
-                  {/* Glow */}
-                  <div className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.12),transparent_60%)]" />
+                {/* Glow */}
+                <div className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.12),transparent_60%)]" />
 
-                  {/* Title on Image */}
-                  <div className="absolute bottom-5 left-5">
-                    <CardTitle className="text-2xl text-white capitalize">
-                      {item.title}
-                    </CardTitle>
-                  </div>
+                {/* Title on Image */}
+                <div className="absolute bottom-5 start-5">
+                  <CardTitle className="text-2xl text-white capitalize">
+                    {item.title}
+                  </CardTitle>
                 </div>
-              </Link>
+              </div>
+            </Link>
 
             {/* Content */}
             <CardHeader className="px-5 pt-5">
@@ -74,13 +76,10 @@ export default function CosmicOverview() {
               </CardDescription>
             </CardHeader>
 
-          {/* Button */}
+            {/* Button */}
             <CardFooter className="px-5 pb-5">
               <Link
-          
                 href={item.href || "#"}
-            
-          
                 className="
                   group
                   capitalize
@@ -94,10 +93,8 @@ export default function CosmicOverview() {
                   text-sm
                   font-medium
                   text-foreground-secondary
-
                   transition-all
                   duration-300
-                  
                   hover:-translate-y-0.5
                   hover:border-primary-light/30
                   hover:bg-primary/8
@@ -105,15 +102,22 @@ export default function CosmicOverview() {
                   hover:shadow-[0_0_25px_var(--glow-purple)]
                 "
               >
-                <span>Explore {item.title}</span>
+                <span>
+                  {dict.home.exploreCardPrefix} {item.title}
+                </span>
 
                 <span
-                  className="
-                    ml-2
+                  className={`
+                    ms-2
+                    inline-block
                     transition-transform
                     duration-300
-                    group-hover:translate-x-1
-                  "
+                    ${
+                      isRtl
+                        ? "rotate-180 group-hover:-translate-x-1"
+                        : "group-hover:translate-x-1"
+                    }
+                  `}
                 >
                   →
                 </span>

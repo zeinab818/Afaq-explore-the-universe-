@@ -1,11 +1,12 @@
-
 import Link from "next/link";
 import { ArrowLeft, Orbit } from "lucide-react";
+import { getServerI18n } from "@/lib/i18n/server";
 
-export default function NotFound() {
+export default async function NotFound() {
+  const { dict, isRtl } = await getServerI18n();
+
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background text-foreground">
-      
       {/* ================= BACKGROUND GLOW ================= */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute left-1/2 top-1/2 h-150 w-150 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/10 blur-[140px]" />
@@ -52,29 +53,24 @@ export default function NotFound() {
 
       {/* ================= CONTENT ================= */}
       <div className="relative z-10 mx-auto flex max-w-2xl flex-col items-center px-6 text-center">
-
         {/* Icon */}
         <div className="mb-8 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/8 bg-white/4 backdrop-blur-xl">
-          <Orbit
-            className="h-8 w-8 text-primary"
-            strokeWidth={1.5}
-          />
+          <Orbit className="h-8 w-8 text-primary" strokeWidth={1.5} />
         </div>
 
         {/* 404 */}
         <p className="font-display text-8xl font-semibold tracking-tight text-primary/80 md:text-9xl">
-          404
+          {dict.errors.notFoundCode}
         </p>
 
         {/* Heading */}
         <h1 className="mt-6 font-display text-3xl font-semibold tracking-tight md:text-5xl">
-          Lost somewhere in the universe.
+          {dict.errors.notFoundTitle}
         </h1>
 
         {/* Description */}
         <p className="mt-6 max-w-lg text-base leading-7 text-foreground-secondary md:text-lg">
-          The page you&apos;re looking for doesn&apos;t seem to exist.
-          Maybe it drifted beyond our observable universe.
+          {dict.errors.notFoundDescription}
         </p>
 
         {/* CTA */}
@@ -104,14 +100,15 @@ export default function NotFound() {
           "
         >
           <ArrowLeft
-            className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-1"
+            className={`h-4 w-4 transition-transform duration-300 ${
+              isRtl
+                ? "rotate-180 group-hover:translate-x-1"
+                : "group-hover:-translate-x-1"
+            }`}
           />
-
-          Back to Āfāq
+          {dict.errors.backToBrand}
         </Link>
-
       </div>
     </main>
   );
 }
-

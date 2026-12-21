@@ -1,16 +1,16 @@
 "use client";
 
-
 import { RotateCcw, Orbit, Sparkles } from "lucide-react";
+import { useLanguage } from "@/lib/i18n/context";
 
 export default function Error({
   error,
- 
 }: {
   error: Error & { digest?: string };
   reset: () => void;
 }) {
- 
+  const { dict } = useLanguage();
+
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#070a12] px-5 py-16 text-white selection:bg-violet-400/30">
       {/* Background atmosphere */}
@@ -59,48 +59,47 @@ export default function Error({
           </div>
 
           <p className="mb-4 text-[10px] font-semibold uppercase tracking-[0.35em] text-violet-300/80 sm:text-xs">
-            An Unexpected Anomaly
+            {dict.errors.errorEyebrow}
           </p>
 
           <h1 className="text-3xl font-semibold tracking-tight sm:text-5xl">
-            Lost in the{" "}
+            {dict.errors.errorTitleBefore}{" "}
             <span className="bg-linear-to-r from-violet-300 via-purple-200 to-[#e7c98b] bg-clip-text text-transparent">
-              Cosmos
+              {dict.errors.errorTitleHighlight}
             </span>
             <span className="text-[#e7c98b]">.</span>
           </h1>
 
           <p className="mx-auto mt-6 max-w-md text-sm leading-7 text-white/50 sm:text-base">
-            Something unexpected interrupted our journey through the
-            universe. Let’s try again and get you back on course.
+            {dict.errors.errorDescription}
           </p>
 
           {error.digest && (
             <p className="mt-5 text-xs text-white/25">
-              Reference: {error.digest}
+              {dict.errors.errorReference}: {error.digest}
             </p>
           )}
 
           <button
             type="button"
-          onClick={() => window.location.reload()}
+            onClick={() => window.location.reload()}
             className="group mt-9 inline-flex min-h-12 items-center justify-center gap-3 rounded-full border border-violet-300/25 bg-violet-400/8 px-7 py-3 text-sm font-medium text-white transition duration-300 hover:border-violet-300/50 hover:bg-violet-400/[0.15] hover:shadow-[0_0_32px_rgba(139,92,246,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#070a12]"
           >
             <RotateCcw
               className="h-4 w-4 text-violet-200 transition-transform duration-300 group-hover:-rotate-45"
               aria-hidden="true"
             />
-            Try Again
+            {dict.common.tryAgain}
           </button>
           <div className="mx-auto mt-10 h-px w-24 bg-linear-to-r from-transparent via-violet-300/40 to-transparent" />
 
           <p className="mt-5 text-[10px] uppercase tracking-[0.28em] text-white/25">
-            Āfāq · Explore the Universe
+            {dict.errors.errorFooterTagline}
           </p>
         </div>
 
         <p className="mt-6 text-center text-xs text-white/25">
-          The universe is vast. Every journey deserves another chance.
+          {dict.errors.errorFooterNote}
         </p>
       </section>
     </main>
