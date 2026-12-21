@@ -170,7 +170,7 @@ function formatCoordinate(
 }
 
 export default function ConstellationsExplorer() {
-  const { locale, isRtl } = useLanguage();
+  const { locale } = useLanguage();
   const localizedConstellations = useMemo(
     () => getLocalizedConstellations(locale),
     [locale],
@@ -223,7 +223,9 @@ export default function ConstellationsExplorer() {
   }, []);
 
   useEffect(() => {
-    requestLocation();
+    const timeoutId = window.setTimeout(requestLocation, 0);
+
+    return () => window.clearTimeout(timeoutId);
   }, [requestLocation]);
 
   useEffect(() => {
@@ -240,12 +242,16 @@ export default function ConstellationsExplorer() {
     if (!location) return null;
 
     try {
-      return getSkyData(location, observationTime);
+      return getSkyData(
+        localizedConstellations,
+        location,
+        observationTime,
+      );
     } catch (error) {
       console.error("Sky calculation failed:", error);
       return null;
     }
-  }, [location, observationTime]);
+  }, [localizedConstellations, location, observationTime]);
 
   const visibleConstellations = useMemo(() => {
     if (!sky) return [];
@@ -718,9 +724,9 @@ export default function ConstellationsExplorer() {
                     </span>
                     <p className="mt-2 text-sm">Your current position</p>
                     <p className="mt-1 text-xs text-white/40">
-                      {formatCoordinate(location.latitude, "N", "S")}
+                     {formatCoordinate(location.latitude, "N", "S", locale)}
                       {" · "}
-                      {formatCoordinate(location.longitude, "E", "W")}
+                     {formatCoordinate(location.longitude, "E", "W", locale)}
                     </p>
                   </div>
 
