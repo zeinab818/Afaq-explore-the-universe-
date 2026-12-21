@@ -19,11 +19,11 @@ import {
   Telescope,
 } from "lucide-react";
 
-import {
-  constellations,
-  type Constellation,
-} from "@/lib/astronomy/constellations";
+import { type Constellation } from "@/lib/astronomy/constellations";
 import Link from "next/link";
+import { useLanguage } from "@/lib/i18n/context";
+import { formatNumber } from "@/lib/i18n/format";
+import { getLocalizedConstellations } from "@/lib/i18n/data";
 
 type ObserverLocation = {
   latitude: number;
@@ -99,6 +99,7 @@ function projectToMap(altitude: number, azimuth: number) {
 }
 
 function getSkyData(
+  list: Constellation[],
   location: ObserverLocation,
   date: Date,
 ): {
@@ -119,7 +120,7 @@ function getSkyData(
 
   const sunPosition = Astronomy.HorizonFromVector(horizontalSun, "normal");
 
-  const results = constellations.map((constellation) => {
+  const results = list.map((constellation) => {
     const stars = constellation.stars.map((star) => {
       const position = getStarPosition(star.ra, star.dec, date, observer);
 
@@ -153,13 +154,27 @@ function getSkyData(
   };
 }
 
-function formatCoordinate(value: number, positive: string, negative: string) {
+function formatCoordinate(
+  value: number,
+  positive: string,
+  negative: string,
+  locale: "en" | "ar",
+) {
   const direction = value >= 0 ? positive : negative;
+  const formatted = formatNumber(Math.abs(value), locale, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 
-  return `${Math.abs(value).toFixed(2)}° ${direction}`;
+  return `${formatted}° ${direction}`;
 }
 
 export default function ConstellationsExplorer() {
+  const { locale, isRtl } = useLanguage();
+  const localizedConstellations = useMemo(
+    () => getLocalizedConstellations(locale),
+    [locale],
+  );
   const [location, setLocation] = useState<ObserverLocation | null>(null);
 
   const [locationStatus, setLocationStatus] = useState<

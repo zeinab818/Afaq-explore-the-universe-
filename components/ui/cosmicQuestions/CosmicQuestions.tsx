@@ -12,24 +12,21 @@ import {
   X,
 } from "lucide-react";
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useLanguage } from "@/lib/i18n/context";
+import { getLocalizedCosmicQuestions } from "@/lib/i18n/data";
+import { formatNumber } from "@/lib/i18n/format";
 
 const QUESTIONS_PER_ROUND = 10;
 
 type CosmicQuestion = (typeof cosmicQuestions)[number];
 
-function shuffleQuestions(): CosmicQuestion[] {
-  const questions = [...cosmicQuestions];
-
-  // Fisher-Yates shuffle
-  for (let i = questions.length - 1; i > 0; i--) {
+function shuffleIndices(total: number): number[] {
+  const indices = Array.from({ length: total }, (_, i) => i);
+  for (let i = indices.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [questions[i], questions[j]] = [questions[j], questions[i]];
+    [indices[i], indices[j]] = [indices[j], indices[i]];
   }
-
-  return questions.slice(
-    0,
-    Math.min(QUESTIONS_PER_ROUND, questions.length)
-  );
+  return indices.slice(0, Math.min(QUESTIONS_PER_ROUND, total));
 }
 
 function getPoints(question: CosmicQuestion): number {
@@ -52,50 +49,55 @@ function getPoints(question: CosmicQuestion): number {
 }
 
 export default function CosmicQuestions() {
+  const { locale, dict, isRtl } = useLanguage();
+  const qDict = dict.deepSpace.cosmicQuestions;
+  const localizedAllQuestions = useMemo(
+    () => getLocalizedCosmicQuestions(locale),
+    [locale]
+  );
+
   const quizRef = useRef<HTMLElement>(null);
 
-  // Stable initial state prevents server/client hydration mismatches.
-  const [roundQuestions, setRoundQuestions] = useState<CosmicQuestion[]>(
-    () => cosmicQuestions.slice(0, QUESTIONS_PER_ROUND)
+  const [roundIndices, setRoundIndices] = useState<number[]>(() =>
+    Array.from(
+      { length: Math.min(QUESTIONS_PER_ROUND, cosmicQuestions.length) },
+      (_, i) => i
+    )
   );
 
   const [quizIndex, setQuizIndex] = useState(0);
 
-  const [quizAnswers, setQuizAnswers] = useState<(number | null)[]>(
-    () =>
-      Array(
-        Math.min(QUESTIONS_PER_ROUND, cosmicQuestions.length)
-      ).fill(null)
+  const [quizAnswers, setQuizAnswers] = useState<(number | null)[]>(() =>
+    Array(Math.min(QUESTIONS_PER_ROUND, cosmicQuestions.length)).fill(null)
   );
 
   const [quizFinished, setQuizFinished] = useState(false);
 
-  // Shuffle only after hydration, in the browser.
   useEffect(() => {
-    const firstRound = shuffleQuestions();
-
-    setRoundQuestions(firstRound);
+    const firstRound = shuffleIndices(cosmicQuestions.length);
+    setRoundIndices(firstRound);
     setQuizAnswers(Array(firstRound.length).fill(null));
   }, []);
 
+  const roundQuestions = useMemo(
+    () => roundIndices.map((idx) => localizedAllQuestions[idx]).filter(Boolean),
+    [roundIndices, localizedAllQuestions]
+  );
+
   const totalQuestions = roundQuestions.length;
   const currentQuestion = roundQuestions[quizIndex];
+  const currentBaseQuestion = cosmicQuestions[roundIndices[quizIndex]];
   const currentAnswer = quizAnswers[quizIndex];
 
-  const answeredCount = quizAnswers.filter(
-    (answer) => answer !== null
-  ).length;
+  const answeredCount = quizAnswers.filter((answer) => answer !== null).length;
 
   const correctAnswers = quizAnswers.filter(
     (answer, index) =>
-      answer !== null &&
-      answer === roundQuestions[index]?.correct
+      answer !== null && answer === roundQuestions[index]?.correct
   ).length;
 
   const accuracy =
-    answeredCount > 0
-      ? Math.round((correctAnswers / answeredCount) * 100)
-      : 0;
+    answeredCount > 0 ? Math.round((correctAnswers / answeredCount) * 100) : 0;
 
   const { quizScore, bestCombo } = useMemo(() => {
     let score = 0;
@@ -104,18 +106,14 @@ export default function CosmicQuestions() {
 
     quizAnswers.forEach((answer, index) => {
       if (answer === null) return;
-
-      const question = roundQuestions[index];
-
+      const idx = roundIndices[index];
+      const question = cosmicQuestions[idx];
       if (!question) return;
 
       if (answer === question.correct) {
         streak += 1;
         best = Math.max(best, streak);
-
-        // Every third consecutive correct answer adds 50 bonus points.
         const comboBonus = Math.floor(streak / 3) * 50;
-
         score += getPoints(question) + comboBonus;
       } else {
         streak = 0;
@@ -123,24 +121,20 @@ export default function CosmicQuestions() {
     });
 
     return { quizScore: score, bestCombo: best };
-  }, [quizAnswers, roundQuestions]);
+  }, [quizAnswers, roundIndices]);
 
   const currentStreak = useMemo(() => {
     let streak = 0;
-
     for (let index = 0; index <= quizIndex; index++) {
       const answer = quizAnswers[index];
       const question = roundQuestions[index];
-
       if (answer === null || !question) break;
-
       if (answer === question.correct) {
         streak += 1;
       } else {
         streak = 0;
       }
     }
-
     return streak;
   }, [quizAnswers, quizIndex, roundQuestions]);
 
@@ -175,9 +169,8 @@ export default function CosmicQuestions() {
   };
 
   const restartQuiz = () => {
-    const nextRound = shuffleQuestions();
-
-    setRoundQuestions(nextRound);
+    const nextRound = shuffleIndices(cosmicQuestions.length);
+    setRoundIndices(nextRound);
     setQuizIndex(0);
     setQuizAnswers(Array(nextRound.length).fill(null));
     setQuizFinished(false);
@@ -190,18 +183,36 @@ export default function CosmicQuestions() {
     });
   };
 
-  const resultMessage =
-    accuracy === 100
-      ? "Perfect mission! Your cosmic knowledge is out of this world."
-      : accuracy >= 80
-        ? "Incredible work! You're becoming a true cosmic explorer."
-        : accuracy >= 60
-          ? "Great journey! Keep exploring and uncovering cosmic mysteries."
-          : "Every explorer starts somewhere. Your next discovery awaits.";
+  const resultMessage = useMemo(() => {
+    if (locale === "ar") {
+      if (accuracy === 100) {
+        return "مهمةٌ مثالية! معرفتك الكونية تفوق الوصف.";
+      }
+      if (accuracy >= 80) {
+        return "أداءٌ رائع! أنت في طريقك لتصبح مستكشفاً كونياً بارعاً.";
+      }
+      if (accuracy >= 60) {
+        return "رحلةٌ موفقة! واصل الاستكشاف وكشف أسرار الكون.";
+      }
+      return "كل مستكشفٍ يبدأ من هنا؛ واكتشافك القادم في انتظارك.";
+    }
+    if (accuracy === 100) {
+      return "Perfect mission! Your cosmic knowledge is out of this world.";
+    }
+    if (accuracy >= 80) {
+      return "Incredible work! You're becoming a true cosmic explorer.";
+    }
+    if (accuracy >= 60) {
+      return "Great journey! Keep exploring and uncovering cosmic mysteries.";
+    }
+    return "Every explorer starts somewhere. Your next discovery awaits.";
+  }, [accuracy, locale]);
 
-  if (!currentQuestion) {
+  if (!currentQuestion || !currentBaseQuestion) {
     return null;
   }
+
+  const arabicOptionLetters = ["أ", "ب", "ج", "د"];
 
   return (
     <section
@@ -222,28 +233,40 @@ export default function CosmicQuestions() {
               </span>
 
               <p className="mt-6 text-[10px] tracking-[0.22em] text-violet-300">
-                THE COSMIC CHECK
+                {qDict.eyebrow}
               </p>
 
               <h2 className="mt-3 text-3xl font-medium leading-tight sm:text-4xl">
-                How well do you
-                <span className="mt-1 block font-serif italic text-[#e7c98b]">
-                  know the universe?
-                </span>
+                {locale === "ar" ? (
+                  <>
+                    ما مدى معرفتك
+                    <span className="mt-1 block text-[#e7c98b]">
+                      بأسرار الكون؟
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    How well do you
+                    <span className="mt-1 block font-serif italic text-[#e7c98b]">
+                      know the universe?
+                    </span>
+                  </>
+                )}
               </h2>
 
-           
-            <p className="mt-4 max-w-md text-sm leading-7 text-white/50">
-              {cosmicQuestions.length} questions in the cosmic
-              collection. Take on a {Math.floor(cosmicQuestions.length / 3)}-question mission, build your
-              combo, and discover how much you know about the universe.
-            </p>
+              <p className="mt-4 max-w-md text-sm leading-7 text-white/50">
+                {qDict.subtitle}
+              </p>
 
               <div className="mt-7 flex flex-wrap gap-2">
                 {[
-                  `${cosmicQuestions.length} Questions`,
-                  `${totalQuestions} Per Round`,
-                  "Combo Bonus",
+                  locale === "ar"
+                    ? `${formatNumber(cosmicQuestions.length, locale)} سؤالاً`
+                    : `${cosmicQuestions.length} Questions`,
+                  locale === "ar"
+                    ? `${formatNumber(totalQuestions, locale)} أسئلة في الجولة`
+                    : `${totalQuestions} Per Round`,
+                  locale === "ar" ? "مكافأة التتابع" : "Combo Bonus",
                 ].map((item) => (
                   <span
                     key={item}
@@ -255,26 +278,27 @@ export default function CosmicQuestions() {
               </div>
 
               {quizFinished && (
-                <div className="mt-8 border-l border-[#e7c98b]/50 pl-4">
+                <div className="mt-8 border-s border-[#e7c98b]/50 ps-4">
                   <p className="text-xs tracking-[0.16em] text-[#e7c98b]">
-                    YOUR COSMIC RESULT
+                    {qDict.completedTitle}
                   </p>
 
                   <p className="mt-2 text-4xl font-medium">
-                    {quizScore.toLocaleString()}
-                    <span className="ml-2 text-sm text-white/35">
-                      points
+                    {formatNumber(quizScore, locale)}
+                    <span className="ms-2 text-sm text-white/35">
+                      {qDict.scoreLabel}
                     </span>
                   </p>
 
                   <p className="mt-2 text-sm text-white/55">
-                    {correctAnswers} of {totalQuestions} correct
+                    {formatNumber(correctAnswers, locale)} {qDict.questionOf}{" "}
+                    {formatNumber(totalQuestions, locale)} {qDict.correctLabel}
                     {" · "}
-                    {accuracy}% accuracy
+                    {formatNumber(accuracy, locale)}% {qDict.accuracyLabel}
                   </p>
 
                   <p className="mt-2 text-sm text-white/55">
-                    Best combo: ×{bestCombo}
+                    {qDict.bestComboLabel}: ×{formatNumber(bestCombo, locale)}
                   </p>
                 </div>
               )}
@@ -286,8 +310,8 @@ export default function CosmicQuestions() {
                 <>
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-[10px] tracking-[0.18em] text-white/45">
-                      QUESTION{" "}
-                      {String(quizIndex + 1).padStart(2, "0")} /{" "}
+                      {String(quizIndex + 1).padStart(2, "0")}{" "}
+                      {qDict.questionOf}{" "}
                       {String(totalQuestions).padStart(2, "0")}
                     </span>
 
@@ -299,19 +323,16 @@ export default function CosmicQuestions() {
                   <div
                     className="mt-5 h-1 overflow-hidden rounded-full bg-white/10"
                     role="progressbar"
-                    aria-label="Quiz progress"
+                    aria-label={qDict.title}
                     aria-valuemin={0}
                     aria-valuemax={totalQuestions}
-                    aria-valuenow={
-                      quizIndex + (currentAnswer !== null ? 1 : 0)
-                    }
+                    aria-valuenow={quizIndex + (currentAnswer !== null ? 1 : 0)}
                   >
                     <div
                       className="h-full rounded-full bg-linear-to-r from-violet-400 to-[#e7c98b] transition-all duration-500"
                       style={{
                         width: `${
-                          ((quizIndex +
-                            (currentAnswer !== null ? 1 : 0)) /
+                          ((quizIndex + (currentAnswer !== null ? 1 : 0)) /
                             totalQuestions) *
                           100
                         }%`,
@@ -323,9 +344,10 @@ export default function CosmicQuestions() {
                     <span className="text-xs text-white/50">
                       <Sparkles
                         size={14}
-                        className="mr-1 inline text-[#e7c98b]"
+                        className="me-1 inline text-[#e7c98b]"
                       />
-                      {getPoints(currentQuestion)} points
+                      {formatNumber(getPoints(currentBaseQuestion), locale)}{" "}
+                      {qDict.scoreLabel}
                     </span>
 
                     <span
@@ -335,8 +357,8 @@ export default function CosmicQuestions() {
                           : "border-white/10 text-white/45"
                       }`}
                     >
-                      <Sparkles size={13} className="mr-1 inline" />
-                      Combo ×{currentStreak}
+                      <Sparkles size={13} className="me-1 inline" />
+                      {qDict.streakLabel} ×{formatNumber(currentStreak, locale)}
                     </span>
                   </div>
 
@@ -368,10 +390,12 @@ export default function CosmicQuestions() {
                           disabled={hasAnswered}
                           onClick={() => answerQuestion(index)}
                           aria-pressed={isSelected}
-                          className={`flex w-full items-center gap-3 rounded-xl border p-4 text-left text-sm transition disabled:cursor-default ${optionStyle}`}
+                          className={`flex w-full items-center gap-3 rounded-xl border p-4 text-start text-sm transition disabled:cursor-default ${optionStyle}`}
                         >
                           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-current/20 text-xs">
-                            {String.fromCharCode(65 + index)}
+                            {locale === "ar"
+                              ? arabicOptionLetters[index] ?? index + 1
+                              : String.fromCharCode(65 + index)}
                           </span>
 
                           <span className="flex-1">{option}</span>
@@ -401,8 +425,12 @@ export default function CosmicQuestions() {
                         }`}
                       >
                         {currentAnswer === currentQuestion.correct
-                          ? "Exactly right!"
-                          : `Not quite. The correct answer is ${currentQuestion.options[currentQuestion.correct]}.`}
+                          ? locale === "ar"
+                            ? "إجابةٌ صحيحة تماماً!"
+                            : "Exactly right!"
+                          : locale === "ar"
+                            ? `ليست الإجابة الصحيحة؛ الإجابة الصحيحة هي: ${currentQuestion.options[currentQuestion.correct]}.`
+                            : `Not quite. The correct answer is ${currentQuestion.options[currentQuestion.correct]}.`}
                       </p>
 
                       <p className="mt-2 text-sm leading-7 text-white/55">
@@ -413,7 +441,7 @@ export default function CosmicQuestions() {
 
                   <div className="mt-6 flex items-center justify-between gap-3">
                     <p className="text-xs text-white/40">
-                      Score: {quizScore.toLocaleString()} pts
+                      {qDict.scoreLabel}: {formatNumber(quizScore, locale)}
                     </p>
 
                     <button
@@ -423,9 +451,12 @@ export default function CosmicQuestions() {
                       className="inline-flex items-center gap-2 rounded-full bg-[#e7c98b] px-5 py-3 text-sm font-semibold text-[#070a12] transition hover:bg-[#f1ddb0] disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       {quizIndex === totalQuestions - 1
-                        ? "See my results"
-                        : "Next question"}
-                      <ArrowRight size={16} />
+                        ? qDict.finishQuiz
+                        : qDict.nextQuestion}
+                      <ArrowRight
+                        size={16}
+                        className={isRtl ? "rotate-180" : ""}
+                      />
                     </button>
                   </div>
                 </>
@@ -436,21 +467,22 @@ export default function CosmicQuestions() {
                   </div>
 
                   <p className="mt-6 text-[10px] tracking-[0.2em] text-violet-300">
-                    MISSION COMPLETE
+                    {qDict.completedTitle}
                   </p>
 
                   <h3 className="mt-3 text-3xl font-medium sm:text-4xl">
-                    {quizScore.toLocaleString()} pts
+                    {formatNumber(quizScore, locale)} {qDict.scoreLabel}
                   </h3>
 
                   <p className="mt-3 text-sm text-white/55">
-                    {correctAnswers} / {totalQuestions} correct
+                    {formatNumber(correctAnswers, locale)} /{" "}
+                    {formatNumber(totalQuestions, locale)} {qDict.correctLabel}
                     {" · "}
-                    {accuracy}% accuracy
+                    {formatNumber(accuracy, locale)}% {qDict.accuracyLabel}
                   </p>
 
                   <p className="mt-2 text-sm text-[#e7c98b]">
-                    Best combo: ×{bestCombo}
+                    {qDict.bestComboLabel}: ×{formatNumber(bestCombo, locale)}
                   </p>
 
                   <p className="mt-4 text-sm leading-7 text-white/55">
@@ -470,7 +502,7 @@ export default function CosmicQuestions() {
                     className="mt-8 inline-flex items-center gap-2 rounded-full border border-white/15 px-5 py-3 text-sm transition hover:border-[#e7c98b]/50 hover:text-[#e7c98b]"
                   >
                     <RotateCcw size={15} />
-                    Explore again
+                    {qDict.playAgain}
                   </button>
                 </div>
               )}

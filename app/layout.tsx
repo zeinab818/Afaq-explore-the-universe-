@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { Cairo, Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/ui/Navbar/Navbar";
 import AppSidebar from "@/components/ui/Sidebar/AppSidebar";
 import { SidebarProvider } from "@/components/ui/sidebar";
-
-
+import { LanguageProvider } from "@/lib/i18n/context";
+import { getServerI18n } from "@/lib/i18n/server";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -17,29 +17,40 @@ const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "Āfāq — Explore the Universe",
-  description:
-    "Discover the universe through planets, missions, cosmic stories, and extraordinary discoveries.",
-};
+const cairo = Cairo({
+  variable: "--font-cairo",
+  subsets: ["arabic", "latin"],
+  weight: ["400", "500", "600", "700"],
+});
 
-export default function RootLayout({
+export async function generateMetadata(): Promise<Metadata> {
+  const { dict } = await getServerI18n();
+  return {
+    title: dict.metadata.title,
+    description: dict.metadata.description,
+  };
+}
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const { locale, dir } = await getServerI18n();
+
   return (
-    <html lang="en" className="h-full">
-        <body
-          className={`${inter.variable} ${spaceGrotesk.variable} h-full  overflow-x-hidden bg-background font-sans antialiased`}
-        >
-      <SidebarProvider defaultOpen={false}>
-      
-          <Navbar />
-          <AppSidebar />
-          <main className="relative h-full w-full">{children}</main>
-      </SidebarProvider>  
-        </body>
+    <html lang={locale} dir={dir} className="h-full">
+      <body
+        className={`${inter.variable} ${spaceGrotesk.variable} ${cairo.variable} h-full overflow-x-hidden bg-background font-sans antialiased`}
+      >
+        <LanguageProvider initialLocale={locale}>
+          <SidebarProvider defaultOpen={false}>
+            <Navbar />
+            <AppSidebar />
+            <main className="relative h-full w-full">{children}</main>
+          </SidebarProvider>
+        </LanguageProvider>
+      </body>
     </html>
   );
 }

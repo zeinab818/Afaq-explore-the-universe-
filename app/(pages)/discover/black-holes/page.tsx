@@ -5,12 +5,9 @@ import {
   ArrowDownRight,
   ArrowUpRight,
   Orbit,
-  
   Telescope,
-
 } from "lucide-react";
 
-import { blackHolesCatalog } from "@/lib/black-holes/catalog";
 import {
   blackHoleImages,
   getBlackHoleImage,
@@ -21,7 +18,12 @@ import {
   formatMass,
 } from "@/lib/black-holes/formatters";
 import BlackHoleHero from "@/components/ui/black-holes/BlackHoleHero";
-import {storyImages} from "@/data/BlackHolesStories"
+import { getServerI18n } from "@/lib/i18n/server";
+import { formatNumber } from "@/lib/i18n/format";
+import {
+  getLocalizedBlackHoleStories,
+  getLocalizedBlackHolesCatalog,
+} from "@/lib/i18n/data";
 
 function ImageCredit({
   credit,
@@ -50,28 +52,35 @@ function SectionEyebrow({ children }: { children: ReactNode }) {
     </p>
   );
 }
-export default function BlackHolesPage() {
-  const featured = blackHolesCatalog[0];
-if (!featured) {
-  return (
-    <main className="flex min-h-screen items-center justify-center bg-[#070910] px-6 text-center text-white">
-      <div>
-        <p className="text-sm text-white/50">
-          The discovery archive is currently empty.
-        </p>
-        <Link
-          href="/discover"
-          className="mt-5 inline-flex items-center gap-2 text-sm text-amber-200"
-        >
-          Back to Discover
-          <ArrowUpRight className="h-4 w-4" />
-        </Link>
-      </div>
-    </main>
-  );
-}
- const heroImage = blackHoleImages.hero;
- 
+
+export default async function BlackHolesPage() {
+  const { locale, isRtl } = await getServerI18n();
+  const catalog = getLocalizedBlackHolesCatalog(locale);
+  const localizedStories = getLocalizedBlackHoleStories(locale);
+  const featured = catalog[0];
+
+  if (!featured) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#070910] px-6 text-center text-white">
+        <div>
+          <p className="text-sm text-white/50">
+            {isRtl
+              ? "أرشيف الاكتشافات فارغ حالياً."
+              : "The discovery archive is currently empty."}
+          </p>
+          <Link
+            href="/discover"
+            className="mt-5 inline-flex items-center gap-2 text-sm text-amber-200"
+          >
+            {isRtl ? "العودة إلى الاكتشافات" : "Back to Discover"}
+            <ArrowUpRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
+  const heroImage = blackHoleImages.hero;
 
   return (
     <main className="min-h-screen overflow-hidden bg-[#06070c] text-white">
@@ -84,27 +93,40 @@ if (!featured) {
       >
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
           <div>
-            <SectionEyebrow>First, understand the mystery</SectionEyebrow>
+            <SectionEyebrow>
+              {isRtl ? "أولاً: افهم الغموض" : "First, understand the mystery"}
+            </SectionEyebrow>
 
             <h2 className="max-w-xl text-4xl font-light leading-tight tracking-[-0.04em] md:text-6xl">
-              Not cosmic vacuums.
-              <span className="mt-2 block text-white/40">
-                Not just science fiction.
-              </span>
+              {isRtl ? (
+                <>
+                  ليست مكانسَ كونية.
+                  <span className="mt-2 block text-white/40">
+                    وليست محضَ خيالٍ علمي.
+                  </span>
+                </>
+              ) : (
+                <>
+                  Not cosmic vacuums.
+                  <span className="mt-2 block text-white/40">
+                    Not just science fiction.
+                  </span>
+                </>
+              )}
             </h2>
           </div>
 
           <div className="flex flex-col justify-end">
             <p className="max-w-2xl text-base leading-8 text-white/65 md:text-lg md:leading-9">
-              A black hole is a region of spacetime whose gravity is so strong
-              that, beyond its event horizon, nothing can escape to the
-              outside—not even light.
+              {isRtl
+                ? "الثقب الأسود منطقةٌ من الزمكان تبلغ فيها الجاذبية من القوة حدّاً يجعل كل ما يتجاوز أفق الحدث عاجزاً عن الإفلات إلى الخارج — حتى الضوء نفسه."
+                : "A black hole is a region of spacetime whose gravity is so strong that, beyond its event horizon, nothing can escape to the outside—not even light."}
             </p>
 
             <p className="mt-5 max-w-2xl text-sm leading-7 text-white/40">
-              We study black holes through their effects on nearby matter,
-              light, and stars, and through observations that test our
-              understanding of gravity.
+              {isRtl
+                ? "ندرس الثقوب السوداء عبر آثارها في المادة والضوء والنجوم المجاورة، وعبر الأرصاد التي تختبر فهمنا لطبيعة الجاذبية."
+                : "We study black holes through their effects on nearby matter, light, and stars, and through observations that test our understanding of gravity."}
             </p>
 
             <Link
@@ -113,7 +135,7 @@ if (!featured) {
               rel="noreferrer"
               className="mt-8 inline-flex w-fit items-center gap-2 border-b border-amber-200/30 pb-2 text-sm text-amber-200 transition hover:border-amber-200"
             >
-              Read the science
+              {isRtl ? "اقرأ الأساس العلمي" : "Read the science"}
               <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>
@@ -125,20 +147,23 @@ if (!featured) {
         <div className="mx-auto max-w-7xl">
           <div className="mb-12 flex flex-col justify-between gap-5 md:flex-row md:items-end">
             <div>
-              <SectionEyebrow>Look closer</SectionEyebrow>
+              <SectionEyebrow>
+                {isRtl ? "انظر عن قرب" : "Look closer"}
+              </SectionEyebrow>
               <h2 className="text-3xl font-light tracking-tight md:text-5xl">
-                Evidence in the darkness.
+                {isRtl ? "أدلةٌ في قلب الظلام." : "Evidence in the darkness."}
               </h2>
             </div>
 
             <p className="max-w-md text-sm leading-7 text-white/45">
-              Every image has a story. Some are observations; others are
-              scientific illustrations that help explain what the data suggest.
+              {isRtl
+                ? "لكل صورةٍ حكاية؛ فبعضها رصدٌ حقيقي مباشر، وبعضها الآخر تصوّرٌ علمي يُساعد في تفسير ما تشير إليه البيانات."
+                : "Every image has a story. Some are observations; others are scientific illustrations that help explain what the data suggest."}
             </p>
           </div>
 
           <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-            {storyImages.map((story) => {
+            {localizedStories.map((story) => {
               const StoryIcon = story.icon;
 
               return (
@@ -157,14 +182,14 @@ if (!featured) {
 
                     <div className="absolute inset-0 bg-linear-to-t from-[#070910] via-transparent to-black/10" />
 
-                    <div className="absolute left-5 top-5 flex items-center gap-2 rounded-full border border-white/15 bg-black/35 px-3 py-2 backdrop-blur-md">
+                    <div className="absolute start-5 top-5 flex items-center gap-2 rounded-full border border-white/15 bg-black/35 px-3 py-2 backdrop-blur-md">
                       <StoryIcon className="h-3.5 w-3.5 text-amber-200" />
                       <span className="text-[10px] uppercase tracking-[0.18em] text-white/80">
                         {story.eyebrow}
                       </span>
                     </div>
 
-                    <span className="absolute bottom-5 right-5 text-5xl font-light tracking-tighter text-white/30">
+                    <span className="absolute bottom-5 end-5 text-5xl font-light tracking-tighter text-white/30">
                       {story.number}
                     </span>
                   </div>
@@ -210,27 +235,30 @@ if (!featured) {
         <div className="mx-auto max-w-7xl">
           <div className="mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
-              <SectionEyebrow>The discovery archive</SectionEyebrow>
+              <SectionEyebrow>
+                {isRtl ? "أرشيف الاكتشافات" : "The discovery archive"}
+              </SectionEyebrow>
 
               <h2 className="text-4xl font-light tracking-[-0.04em] md:text-6xl">
-                Worlds of extreme gravity.
+                {isRtl ? "عوالم الجاذبية القصوى." : "Worlds of extreme gravity."}
               </h2>
 
               <p className="mt-5 max-w-xl text-sm leading-7 text-white/45">
-                From stellar remnants to supermassive giants, explore the
-                objects that help us understand the most extreme environments
-                in the universe.
+                {isRtl
+                  ? "من بقايا النجوم المنهارة إلى العمالقة فائقي الكتلة، استكشف الأجرام التي تمنحنا نافذة على أشد البيئات تطرفاً في الكون."
+                  : "From stellar remnants to supermassive giants, explore the objects that help us understand the most extreme environments in the universe."}
               </p>
             </div>
 
             <div className="flex items-center gap-3 text-xs uppercase tracking-[0.18em] text-white/40">
               <Orbit className="h-4 w-4 text-amber-200/70" />
-              {blackHolesCatalog.length} discoveries
+              {formatNumber(catalog.length, locale)}{" "}
+              {isRtl ? "اكتشافات" : "discoveries"}
             </div>
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            {blackHolesCatalog.map((item, index) => {
+            {catalog.map((item, index) => {
               const image = getBlackHoleImage(item.slug);
 
               return (
@@ -250,11 +278,11 @@ if (!featured) {
 
                     <div className="absolute inset-0 bg-linear-to-t from-[#0e111b] via-transparent to-black/10" />
 
-                    <div className="absolute left-4 top-4 rounded-full border border-white/15 bg-black/35 px-3 py-1.5 text-[10px] uppercase tracking-[0.16em] text-white/75 backdrop-blur-md">
-                      {formatClass(item.class)}
+                    <div className="absolute start-4 top-4 rounded-full border border-white/15 bg-black/35 px-3 py-1.5 text-[10px] uppercase tracking-[0.16em] text-white/75 backdrop-blur-md">
+                      {formatClass(item.class, locale)}
                     </div>
 
-                    <span className="absolute bottom-4 right-4 text-sm tabular-nums text-white/50">
+                    <span className="absolute bottom-4 end-4 text-sm tabular-nums text-white/50">
                       {String(index + 1).padStart(2, "0")}
                     </span>
                   </div>
@@ -275,19 +303,19 @@ if (!featured) {
                     <div className="mt-6 grid grid-cols-2 gap-3 border-y border-white/[0.08] py-4">
                       <div className="min-w-0">
                         <p className="mb-2 text-[9px] uppercase tracking-[0.18em] text-white/35">
-                          Mass
+                          {isRtl ? "الكتلة" : "Mass"}
                         </p>
                         <p className="wrap-break-words text-sm text-white/80">
-                          {formatMass(item.massSolar)}
+                          {formatMass(item.massSolar, locale)}
                         </p>
                       </div>
 
                       <div className="min-w-0">
                         <p className="mb-2 text-[9px] uppercase tracking-[0.18em] text-white/35">
-                          Distance
+                          {isRtl ? "المسافة" : "Distance"}
                         </p>
                         <p className="wrap-break-words text-sm text-white/80">
-                          {formatDistance(item.distanceLightYears)}
+                          {formatDistance(item.distanceLightYears, locale)}
                         </p>
                       </div>
                     </div>
@@ -317,7 +345,7 @@ if (!featured) {
                         </div>
                       ) : (
                         <span className="text-xs text-white/30">
-                          Sources coming soon
+                          {isRtl ? "المصادر قريباً" : "Sources coming soon"}
                         </span>
                       )}
                     </div>
@@ -338,23 +366,35 @@ if (!featured) {
             <Telescope className="h-5 w-5 text-amber-200" />
           </div>
 
-          <SectionEyebrow>Keep looking up</SectionEyebrow>
+          <SectionEyebrow>
+            {isRtl ? "واصل النظر إلى الأعلى" : "Keep looking up"}
+          </SectionEyebrow>
 
           <h2 className="text-4xl font-light leading-tight tracking-[-0.04em] md:text-6xl">
-            The universe is still
-            <span className="block text-white/40">keeping its secrets.</span>
+            {isRtl ? (
+              <>
+                الكون لا يزال
+                <span className="block text-white/40">يحتفظ بأسراره.</span>
+              </>
+            ) : (
+              <>
+                The universe is still
+                <span className="block text-white/40">keeping its secrets.</span>
+              </>
+            )}
           </h2>
 
           <p className="mx-auto mt-6 max-w-xl text-sm leading-7 text-white/50 md:text-base">
-            Every observation gives us another piece of the picture. The next
-            discovery may change how we understand gravity itself.
+            {isRtl
+              ? "كل رصدٍ يمنحنا قطعة جديدة من الصورة الكاملة، وقد يُعيد الاكتشاف القادم صياغة فهمنا للجاذبية نفسها."
+              : "Every observation gives us another piece of the picture. The next discovery may change how we understand gravity itself."}
           </p>
 
           <Link
             href="/discover"
             className="group mt-8 inline-flex items-center gap-3 rounded-full border border-white/15 px-6 py-3 text-sm text-white/80 transition hover:border-amber-200/40 hover:text-amber-200"
           >
-            Continue exploring
+            {isRtl ? "مواصلة الاستكشاف" : "Continue exploring"}
             <ArrowDownRight className="h-4 w-4 transition-transform group-hover:translate-x-1 group-hover:translate-y-1" />
           </Link>
         </div>

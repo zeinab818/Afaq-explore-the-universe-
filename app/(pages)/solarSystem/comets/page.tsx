@@ -15,15 +15,16 @@ import type { LucideIcon } from "lucide-react";
 import neowise from "@/assets/images/comets/neowise.jpg";
 
 import Link from "next/link";
-import { anatomy, comets, missions } from "@/data/CometsDataa";
+import { useLanguage } from "@/lib/i18n/context";
+import { getLocalizedSolarSystemCometsData } from "@/lib/i18n/data";
 
 export default function CometsPage() {
+  const { locale, dict, isRtl } = useLanguage();
+  const { anatomy, comets, missions } = getLocalizedSolarSystemCometsData(locale);
+
   return (
     <main className="min-h-screen overflow-hidden bg-background text-foreground">
-      {/* ========================================================= */}
       {/* BACKGROUND */}
-      {/* ========================================================= */}
-
       <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
         <div className="absolute left-[8%] top-[8%] h-[420px] w-[420px] rounded-full bg-primary/10 blur-[140px]" />
         <div className="absolute right-[5%] top-[35%] h-[500px] w-[500px] rounded-full bg-purple-500/10 blur-[160px]" />
@@ -32,31 +33,25 @@ export default function CometsPage() {
         <div className="absolute inset-0 opacity-[0.16] [background-image:radial-gradient(circle_at_1px_1px,_white_1px,_transparent_0)] [background-size:70px_70px]" />
       </div>
 
-      {/* ========================================================= */}
       {/* HERO */}
-      {/* ========================================================= */}
-
       <section className="relative flex min-h-screen items-center px-6 pb-20 pt-32 lg:px-12">
         <div className="mx-auto grid w-full max-w-7xl items-center gap-16 lg:grid-cols-[0.9fr_1.1fr]">
           {/* TEXT */}
-
           <div className="relative z-10">
             <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 backdrop-blur-xl">
               <Sparkles className="h-3.5 w-3.5 text-primary" />
 
               <span className="text-[10px] uppercase tracking-[0.3em] text-foreground-muted">
-                Ice • Dust • Orbit
+                {isRtl ? "جليد • غبار • مدار" : "Ice • Dust • Orbit"}
               </span>
             </div>
 
-            <h1 className="max-w-3xl font-display text-6xl font-semibold leading-[0.95] tracking-[-0.05em] md:text-7xl lg:text-8xl">
-              Comets
+            <h1 className="max-w-3xl font-display text-6xl font-semibold leading-[1.05] tracking-[-0.05em] md:text-7xl lg:text-8xl">
+              {dict.solarSystem.cometsPage.title}
             </h1>
 
             <p className="mt-7 max-w-xl text-base leading-8 text-foreground-secondary md:text-lg">
-              Ancient travelers of the Solar System, carrying frozen remnants of
-              the material that formed our cosmic neighborhood billions of years
-              ago.
+              {dict.solarSystem.cometsPage.subtitle}
             </p>
 
             <div className="mt-10 flex flex-wrap gap-3">
@@ -64,7 +59,7 @@ export default function CometsPage() {
                 href="#featured"
                 className="group inline-flex items-center gap-3 rounded-full bg-primary px-6 py-3 text-sm font-medium text-white transition-transform duration-300 hover:scale-[1.03]"
               >
-                Explore Comets
+                {isRtl ? "استكشف المذنبات" : "Explore Comets"}
                 <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-1" />
               </Link>
 
@@ -72,32 +67,23 @@ export default function CometsPage() {
                 href="#anatomy"
                 className="inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.03] px-6 py-3 text-sm text-foreground-secondary backdrop-blur-xl transition-colors hover:bg-white/[0.06] hover:text-white"
               >
-                How a Comet Works
+                {isRtl ? "كيف يتشكّل المذنب؟" : "How a Comet Works"}
               </Link>
             </div>
           </div>
 
           {/* HERO VISUAL */}
-
           <div className="relative mx-auto h-[500px] w-full max-w-[620px]">
-            {/* Orbit */}
-
             <div className="absolute left-1/2 top-1/2 h-[440px] w-[620px] -translate-x-1/2 -translate-y-1/2 rotate-[-17deg] rounded-[50%] border border-white/[0.06]" />
-
             <div className="absolute left-1/2 top-1/2 h-[340px] w-[540px] -translate-x-1/2 -translate-y-1/2 rotate-[-17deg] rounded-[50%] border border-white/[0.04]" />
 
-            {/* Comet tail */}
-
             <div className="absolute left-[4%] top-[42%] h-[150px] w-[68%] -rotate-[14deg] rounded-full bg-gradient-to-r from-transparent via-purple-300/10 to-white/20 blur-2xl" />
-
             <div className="absolute left-[10%] top-[44%] h-[3px] w-[58%] -rotate-[14deg] bg-gradient-to-r from-transparent via-white/10 to-white/50 blur-[1px]" />
-
-            {/* Comet image */}
 
             <div className="absolute right-[2%] top-1/2 z-10 h-[300px] w-[300px] -translate-y-1/2 overflow-hidden rounded-full border border-white/10 shadow-[0_0_100px_rgba(140,100,255,0.2)] md:h-[370px] md:w-[370px]">
               <Image
                 src={neowise}
-                alt="Comet NEOWISE"
+                alt={isRtl ? "مذنب نيوايز" : "Comet NEOWISE"}
                 fill
                 priority
                 className="object-cover"
@@ -108,117 +94,113 @@ export default function CometsPage() {
 
               <div className="absolute bottom-5 left-[35%] z-20 rounded-full border border-white/10 bg-black/50 px-4 py-2.5 backdrop-blur-xl">
                 <p className="text-[9px] uppercase tracking-[0.28em] text-white/50">
-                  Featured
+                  {isRtl ? "مذنبٌ مختار" : "Featured"}
                 </p>
 
                 <p className="mt-1 font-display text-sm font-medium text-white">
-                  NEOWISE
+                  {isRtl ? "نيوايز" : "NEOWISE"}
                 </p>
               </div>
             </div>
 
-            {/* Small floating labels */}
-
             <div className="absolute left-[7%] top-[17%] z-20 rounded-2xl border border-white/10 bg-black/30 px-4 py-3 backdrop-blur-xl">
               <p className="text-[9px] uppercase tracking-[0.25em] text-white/40">
-                Tail
+                {isRtl ? "الذيل" : "Tail"}
               </p>
 
-              <p className="mt-1 text-sm text-white/90">Millions of km</p>
+              <p className="mt-1 text-sm text-white/90">
+                {isRtl ? "ملايين الكيلومترات" : "Millions of km"}
+              </p>
             </div>
 
             <div className="absolute bottom-[12%] left-[14%] z-20 rounded-2xl border border-white/10 bg-black/30 px-4 py-3 backdrop-blur-xl">
               <p className="text-[9px] uppercase tracking-[0.25em] text-white/40">
-                Composition
+                {isRtl ? "التركيب" : "Composition"}
               </p>
 
-              <p className="mt-1 text-sm text-white/90">Ice + Dust</p>
+              <p className="mt-1 text-sm text-white/90">
+                {isRtl ? "جليد + غبار" : "Ice + Dust"}
+              </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ========================================================= */}
       {/* INTRO STATS */}
-      {/* ========================================================= */}
-
       <section className="px-6 py-24 lg:px-12">
         <div className="mx-auto grid max-w-7xl gap-5 md:grid-cols-3">
-          <InfoCard icon={Gem} label="Composition" value="Ice + Dust + Rock" />
+          <InfoCard
+            icon={Gem}
+            label={isRtl ? "التركيب" : "Composition"}
+            value={isRtl ? "جليد + غبار + صخور" : "Ice + Dust + Rock"}
+          />
 
           <InfoCard
             icon={Orbit}
-            label="Orbital Types"
-            value="Short & Long Period"
+            label={isRtl ? "أنواع المدارات" : "Orbital Types"}
+            value={isRtl ? "قصيرة وطويلة الدورة" : "Short & Long Period"}
           />
 
           <InfoCard
             icon={Telescope}
-            label="Closest Approach"
-            value="Near the Sun"
+            label={isRtl ? "أقرب نقطة" : "Closest Approach"}
+            value={isRtl ? "قرب الشمس" : "Near the Sun"}
           />
         </div>
       </section>
 
-      {/* ========================================================= */}
       {/* FEATURED COMETS */}
-      {/* ========================================================= */}
-
       <section id="featured" className="px-6 py-28 lg:px-12">
         <div className="mx-auto max-w-7xl">
           <div className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
               <p className="mb-3 text-[10px] uppercase tracking-[0.3em] text-primary">
-                Cosmic Travelers
+                {isRtl ? "مسافرو الكون" : "Cosmic Travelers"}
               </p>
 
               <h2 className="font-display text-4xl font-medium tracking-[-0.03em] md:text-5xl">
-                Famous Comets
+                {dict.solarSystem.cometsPage.famousCometsTitle}
               </h2>
             </div>
 
             <p className="max-w-md text-sm leading-7 text-foreground-muted">
-              From legendary periodic visitors to spectacular objects seen only
-              once in thousands of years.
+              {isRtl
+                ? "من الزوار الدوريين الشهيرين إلى الأجرام المذهلة التي لا تُرى إلا مرةً كل آلاف السنين."
+                : "From legendary periodic visitors to spectacular objects seen only once in thousands of years."}
             </p>
           </div>
 
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {comets.map((comet) => (
-              <CometCard key={comet.name} comet={comet} />
+              <CometCard key={comet.name} comet={comet} isRtl={isRtl} />
             ))}
           </div>
         </div>
       </section>
 
-      {/* ========================================================= */}
       {/* ANATOMY */}
-      {/* ========================================================= */}
-
       <section id="anatomy" className="relative px-6 py-32 lg:px-12">
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-16 lg:grid-cols-[0.8fr_1.2fr]">
-            {/* LEFT */}
-
             <div>
               <p className="mb-3 text-[10px] uppercase tracking-[0.3em] text-primary">
-                Anatomy of a Comet
+                {dict.solarSystem.cometsPage.anatomyTitle}
               </p>
 
               <h2 className="max-w-lg font-display text-4xl font-medium leading-tight tracking-[-0.04em] md:text-5xl">
-                A frozen world that comes alive near the Sun.
+                {isRtl
+                  ? "جرمٌ متجمّد يدبّ فيه النشاط عند اقترابه من الشمس."
+                  : "A frozen world that comes alive near the Sun."}
               </h2>
 
               <p className="mt-6 max-w-lg text-sm leading-8 text-foreground-secondary">
-                A comet can transform dramatically as sunlight warms its icy
-                surface. Gas and dust escape from the nucleus, creating the
-                glowing coma and magnificent tails we see from Earth.
+                {isRtl
+                  ? "يتحوّل مظهر المذنب جذرياً حين تدفئ أشعة الشمس سطحه الجليدي؛ فيتحرر الغاز والغبار من النواة مكونَين الهالة المتوهجة والذيلين البديعين اللذين نراهما من الأرض."
+                  : "A comet can transform dramatically as sunlight warms its icy surface. Gas and dust escape from the nucleus, creating the glowing coma and magnificent tails we see from Earth."}
               </p>
 
               <div className="mt-10 h-px w-24 bg-primary/40" />
             </div>
-
-            {/* RIGHT */}
 
             <div className="grid gap-4 sm:grid-cols-2">
               {anatomy.map((item, index) => {
@@ -229,7 +211,7 @@ export default function CometsPage() {
                     key={item.title}
                     className="group relative overflow-hidden rounded-3xl border border-white/[0.08] bg-white/[0.025] p-7 backdrop-blur-xl transition-all duration-500 hover:-translate-y-1 hover:bg-white/[0.045]"
                   >
-                    <div className="absolute right-[-30px] top-[-30px] h-28 w-28 rounded-full bg-primary/10 blur-3xl transition-all duration-500 group-hover:bg-primary/20" />
+                    <div className="absolute end-[-30px] top-[-30px] h-28 w-28 rounded-full bg-primary/10 blur-3xl transition-all duration-500 group-hover:bg-primary/20" />
 
                     <div className="relative">
                       <div className="mb-8 flex items-center justify-between">
@@ -256,32 +238,27 @@ export default function CometsPage() {
         </div>
       </section>
 
-      {/* ========================================================= */}
       {/* MISSIONS */}
-      {/* ========================================================= */}
-
       <section className="px-6 py-28 lg:px-12">
         <div className="mx-auto max-w-7xl">
           <div className="mb-14">
             <p className="mb-3 text-[10px] uppercase tracking-[0.3em] text-primary">
-              Humanity Beyond Earth
+              {isRtl ? "البشرية خارج الأرض" : "Humanity Beyond Earth"}
             </p>
 
             <h2 className="font-display text-4xl tracking-[-0.04em] md:text-5xl">
-              Missions to the Comets
+              {dict.solarSystem.cometsPage.missionsTitle}
             </h2>
           </div>
 
           <div className="relative">
-            {/* timeline */}
-
-            <div className="absolute left-[15px] top-0 hidden h-full w-px bg-gradient-to-b from-primary/50 via-white/10 to-transparent md:block" />
+            <div className="absolute start-[15px] top-0 hidden h-full w-px bg-gradient-to-b from-primary/50 via-white/10 to-transparent md:block" />
 
             <div className="space-y-6">
               {missions.map((mission) => (
                 <div
                   key={mission.title}
-                  className="group relative grid gap-6 rounded-3xl border border-white/[0.07] bg-white/[0.02] p-6 backdrop-blur-xl transition-all duration-500 hover:bg-white/[0.04] md:grid-cols-[100px_1fr_auto] md:items-center md:pl-10"
+                  className="group relative grid gap-6 rounded-3xl border border-white/[0.07] bg-white/[0.02] p-6 backdrop-blur-xl transition-all duration-500 hover:bg-white/[0.04] md:grid-cols-[100px_1fr_auto] md:items-center md:ps-10"
                 >
                   <div className="font-display text-2xl text-primary/80">
                     {mission.year}
@@ -307,37 +284,42 @@ export default function CometsPage() {
         </div>
       </section>
 
-      {/* ========================================================= */}
       {/* ORBIT VISUAL */}
-      {/* ========================================================= */}
-
       <section className="relative overflow-hidden px-6 py-32 lg:px-12">
         <div className="absolute left-1/2 top-1/2 h-[600px] w-[1000px] -translate-x-1/2 -translate-y-1/2 rounded-[50%] border border-white/[0.035] rotate-[-12deg]" />
-
         <div className="absolute left-1/2 top-1/2 h-[440px] w-[800px] -translate-x-1/2 -translate-y-1/2 rounded-[50%] border border-white/[0.035] rotate-[-12deg]" />
-
         <div className="absolute left-1/2 top-1/2 h-[280px] w-[580px] -translate-x-1/2 -translate-y-1/2 rounded-[50%] border border-primary/10 rotate-[-12deg]" />
 
         <div className="relative mx-auto max-w-3xl text-center">
           <p className="mb-4 text-[10px] uppercase tracking-[0.35em] text-primary">
-            Endless Journeys
+            {isRtl ? "رحلاتٌ لا تنتهي" : "Endless Journeys"}
           </p>
 
           <h2 className="font-display text-4xl leading-tight tracking-[-0.04em] md:text-6xl">
-            Every comet follows
-            <br />
-            its own path.
+            {isRtl ? (
+              <>
+                لكلّ مذنبٍ
+                <br />
+                مسارُه المداري الفريد.
+              </>
+            ) : (
+              <>
+                Every comet follows
+                <br />
+                its own path.
+              </>
+            )}
           </h2>
 
           <p className="mx-auto mt-7 max-w-xl text-sm leading-8 text-foreground-secondary">
-            Some return within a few years. Others disappear into the darkness
-            for thousands of years before their next encounter with the Sun.
+            {isRtl
+              ? "بعض المذنبات يعود خلال سنواتٍ قليلة، وبعضها يغيب في أعماق الظلام آلاف السنين قبل لقائه التالي مع الشمس."
+              : "Some return within a few years. Others disappear into the darkness for thousands of years before their next encounter with the Sun."}
           </p>
 
           <div className="mt-10 flex justify-center">
             <div className="relative h-20 w-20">
               <div className="absolute inset-0 animate-pulse rounded-full bg-primary/20 blur-2xl" />
-
               <div className="relative flex h-20 w-20 items-center justify-center rounded-full border border-primary/20 bg-primary/10">
                 <Sparkles className="h-6 w-6 text-primary" />
               </div>
@@ -346,33 +328,33 @@ export default function CometsPage() {
         </div>
       </section>
 
-      {/* ========================================================= */}
       {/* CTA */}
-      {/* ========================================================= */}
-
       <section className="px-6 pb-32 pt-16 lg:px-12">
         <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] border border-white/[0.08] bg-white/[0.025] px-7 py-16 text-center backdrop-blur-xl md:px-12 md:py-24">
           <div className="absolute left-1/2 top-0 h-56 w-56 -translate-x-1/2 rounded-full bg-primary/15 blur-[100px]" />
 
           <div className="relative">
             <p className="mb-4 text-[10px] uppercase tracking-[0.35em] text-primary">
-              Keep Exploring
+              {isRtl ? "واصل الاستكشاف" : "Keep Exploring"}
             </p>
 
             <h2 className="mx-auto max-w-3xl font-display text-4xl leading-tight tracking-[-0.04em] md:text-6xl">
-              The Solar System is full of stories waiting to be discovered.
+              {isRtl
+                ? "المجموعة الشمسية حافلةٌ بالقصص التي تنتظر الاكتشاف."
+                : "The Solar System is full of stories waiting to be discovered."}
             </h2>
 
             <p className="mx-auto mt-6 max-w-xl text-sm leading-7 text-foreground-secondary">
-              Follow the paths of planets, asteroids, comets, and the worlds
-              beyond them.
+              {isRtl
+                ? "تتبّع مسارات الكواكب والكويكبات والمذنبات والعوالم الممتدة وراءها."
+                : "Follow the paths of planets, asteroids, comets, and the worlds beyond them."}
             </p>
 
             <Link
               href="/solarSystem/"
               className="group mt-9 inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.05] px-6 py-3 text-sm text-white transition-all duration-300 hover:bg-white/[0.09]"
             >
-              Explore the Solar System
+              {isRtl ? "استكشف المجموعة الشمسية" : "Explore the Solar System"}
               <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </Link>
           </div>
@@ -381,10 +363,6 @@ export default function CometsPage() {
     </main>
   );
 }
-
-/* =============================================================== */
-/* COMPONENTS */
-/* =============================================================== */
 
 function InfoCard({
   icon: Icon,
@@ -412,6 +390,7 @@ function InfoCard({
 
 function CometCard({
   comet,
+  isRtl,
 }: {
   comet: {
     name: string;
@@ -420,6 +399,7 @@ function CometCard({
     description: string;
     image: StaticImageData;
   };
+  isRtl: boolean;
 }) {
   return (
     <article className="group overflow-hidden rounded-[1.7rem] border border-white/[0.07] bg-white/[0.025] backdrop-blur-xl transition-all duration-500 hover:-translate-y-2 hover:border-white/[0.12]">
@@ -434,13 +414,13 @@ function CometCard({
 
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/10 to-transparent" />
 
-        <div className="absolute left-5 top-5 rounded-full border border-white/10 bg-black/30 px-3 py-1.5 backdrop-blur-xl">
+        <div className="absolute start-5 top-5 rounded-full border border-white/10 bg-black/30 px-3 py-1.5 backdrop-blur-xl">
           <span className="text-[9px] uppercase tracking-[0.2em] text-white/60">
             {comet.type}
           </span>
         </div>
 
-        <div className="absolute bottom-5 left-5 right-5">
+        <div className="absolute bottom-5 start-5 end-5">
           <h3 className="font-display text-2xl text-white">{comet.name}</h3>
         </div>
       </div>
@@ -448,7 +428,7 @@ function CometCard({
       <div className="p-6">
         <div className="mb-5 flex items-center justify-between border-b border-white/[0.06] pb-5">
           <span className="text-[10px] uppercase tracking-[0.2em] text-foreground-muted">
-            Orbital Period
+            {isRtl ? "الفترة المدارية" : "Orbital Period"}
           </span>
 
           <span className="text-sm text-white/80">{comet.period}</span>
@@ -458,10 +438,10 @@ function CometCard({
           {comet.description}
         </p>
 
-        <button className="group/btn mt-6 inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-white/60 transition-colors hover:text-white">
-          Explore
+        <span className="group/btn mt-6 inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-white/60 transition-colors hover:text-white">
+          {isRtl ? "استكشف" : "Explore"}
           <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" />
-        </button>
+        </span>
       </div>
     </article>
   );

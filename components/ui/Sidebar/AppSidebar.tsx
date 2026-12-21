@@ -21,94 +21,116 @@ import {
 } from "@/components/ui/sidebar";
 
 import {
-
   Compass,
- Bookmark,
+  Bookmark,
   Radio,
   Rocket,
   Newspaper,
   BrainCircuit,
   ImageIcon,
-   CalendarDays,
-   FlaskConical,
-   BookOpenIcon
+  CalendarDays,
+  FlaskConical,
+  BookOpenIcon,
 } from "lucide-react";
-
-
-const mainNavigation = [
-  {
-    title: "Universe",
-    href: "/",
-    icon: Compass,
-  },
-  {
-    title: "Space Missions",
-    href: "/missions",
-    icon: Rocket,
-  },
-  {
-    title: "Live Space",
-    href: "/live",
-    icon: Radio,
-  },
-];
-
-const additionalNavigation = [
-  {
-    title: "Picture of the Day",
-    href: "/picOfDay",
-    icon: ImageIcon,
-  },
-  {
-    title: "Space Events",
-    href: "/events",
-    icon: CalendarDays,
-  },
-  {
-    title: "Space News",
-    href: "/news",
-    icon: Newspaper,
-  },
-  {
-    title: "Research",
-    href: "/research",
-    icon: FlaskConical,
-  },
-  {
-    title: "Qur'an & Space",
-    href: "/quran",
-    icon: BookOpenIcon,
-  },
-];
+import { useLanguage } from "@/lib/i18n/context";
 
 export default function AppSidebar() {
   const pathname = usePathname();
+  const { dict, isRtl, dir } = useLanguage();
+
+  const mainNavigation = [
+    {
+      title: dict.sidebar.items.universe,
+      href: "/",
+      icon: Compass,
+    },
+    {
+      title: dict.sidebar.items.missions,
+      href: "/missions",
+      icon: Rocket,
+    },
+    {
+      title: dict.sidebar.items.live,
+      href: "/live",
+      icon: Radio,
+    },
+  ];
+
+  const additionalNavigation = [
+    {
+      title: dict.sidebar.items.picOfDay,
+      href: "/picOfDay",
+      icon: ImageIcon,
+    },
+    {
+      title: dict.sidebar.items.events,
+      href: "/events",
+      icon: CalendarDays,
+    },
+    {
+      title: dict.sidebar.items.news,
+      href: "/news",
+      icon: Newspaper,
+    },
+    {
+      title: dict.sidebar.items.research,
+      href: "/research",
+      icon: FlaskConical,
+    },
+    {
+      title: dict.sidebar.items.quran,
+      href: "/quran",
+      icon: BookOpenIcon,
+    },
+  ];
 
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
-
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
+  const buttonClasses = `
+    relative
+    h-11
+    w-full
+    rounded-none
+    text-foreground-secondary
+    transition-all
+    duration-300
+    hover:bg-white/6
+    hover:text-foreground
+    ltr:data-active:bg-linear-to-l
+    rtl:data-active:bg-linear-to-r
+    data-active:from-white/10
+    data-active:to-transparent
+    data-active:text-primary
+    data-active:after:absolute
+    data-active:after:end-0
+    data-active:after:top-0
+    data-active:after:h-full
+    data-active:after:w-0.5
+    data-active:after:bg-white
+    data-active:after:shadow-[0_0_8px_rgba(255,255,255,0.9),0_0_20px_rgba(184,161,255,0.7)]
+    group-data-[collapsible=icon]:justify-center
+    group-data-[collapsible=icon]:px-0
+  `;
+
   return (
     <ShadcnSidebar
+      side={isRtl ? "right" : "left"}
+      dir={dir}
       collapsible="icon"
       variant="floating"
-
       className="
-       left-0
-       top-0
-    
+        top-0
         z-[999]
         border-white/6
         bg-background/80
         backdrop-blur-none
         w-(--sidebar-width)
         group-data-[collapsible=icon]:w-20
-        group-data-[collapsible=icon]:border-r
+        group-data-[collapsible=icon]:border-e
         group-data-[collapsible=icon]:border-white/6
-
-
         transition-all
         duration-300
       "
@@ -117,7 +139,6 @@ export default function AppSidebar() {
 
       <SidebarHeader className="p-3">
         <div className="relative flex w-full items-center">
-
           {/* OPEN */}
 
           <div
@@ -146,7 +167,7 @@ export default function AppSidebar() {
               >
                 <Image
                   src={logoImage}
-                  alt="Āfāq"
+                  alt={dict.common.brandName}
                   width={42}
                   height={42}
                   priority
@@ -156,39 +177,32 @@ export default function AppSidebar() {
 
               <div>
                 <p className="font-display text-lg tracking-[0.12em] text-foreground">
-                  ĀFĀQ
+                  {dict.common.brandLatin}
                 </p>
 
                 <p className="whitespace-nowrap text-[9px] uppercase tracking-[0.18em] text-foreground-muted">
-                  Explore the universe
+                  {dict.sidebar.footerTagline}
                 </p>
               </div>
             </Link>
 
-         <SidebarTrigger
-            className="
-              size-9
-              shrink-0
-              rounded-full
-              p-0
-
-            
-         
-
-              transition-all
-              duration-300
-
-             border-primary-light/30
-             bg-primary/10
-             backdrop-blur-md
-             text-primary-light
-             shadow-[0_0_15px_var(--glow-purple)]
-
-              active:scale-95
-
-              group-data-[collapsible=icon]:hidden
-            "
-          />
+            <SidebarTrigger
+              className="
+                size-9
+                shrink-0
+                rounded-full
+                p-0
+                transition-all
+                duration-300
+                border-primary-light/30
+                bg-primary/10
+                backdrop-blur-md
+                text-primary-light
+                shadow-[0_0_15px_var(--glow-purple)]
+                active:scale-95
+                group-data-[collapsible=icon]:hidden
+              "
+            />
           </div>
 
           {/* COLLAPSED */}
@@ -202,13 +216,12 @@ export default function AppSidebar() {
               rounded-full
               p-0
               hover:bg-white/6
-
               group-data-[collapsible=icon]:flex
             "
           >
             <Image
               src={logoImage}
-              alt="Āfāq"
+              alt={dict.common.brandName}
               width={38}
               height={38}
               priority
@@ -227,7 +240,6 @@ export default function AppSidebar() {
       {/* ================= CONTENT ================= */}
 
       <SidebarContent className="px-2">
-
         {/* ================= EXPLORE ================= */}
 
         <SidebarGroup>
@@ -241,7 +253,7 @@ export default function AppSidebar() {
               group-data-[collapsible=icon]:hidden
             "
           >
-            Explore
+            {dict.sidebar.mainGroup}
           </SidebarGroupLabel>
 
           <SidebarGroupContent>
@@ -251,49 +263,14 @@ export default function AppSidebar() {
                 const active = isActive(item.href);
 
                 return (
-                  <SidebarMenuItem key={item.title}>
+                  <SidebarMenuItem key={item.href}>
                     <SidebarMenuButton
                       isActive={active}
                       tooltip={item.title}
                       render={<Link href={item.href} />}
-                      className="
-                        relative
-                        h-11
-                        w-full
-                    
-
-                        text-foreground-secondary
-
-                        transition-all
-                        duration-300
-
-                        hover:bg-white/6
-                        hover:text-foreground
-                        rounded-none
-                        data-active:bg-linear-to-l
-                        data-active:from-white/10
-                        data-active:to-transparent
-
-                        data-active:text-primary
-
-                        data-active:after:absolute
-                        data-active:after:right-0
-                        data-active:after:top-0
-                        data-active:after:h-full
-                        data-active:after:w-0.5
-
-                        data-active:after:bg-white
-
-                        data-active:after:shadow-[0_0_8px_rgba(255,255,255,0.9),0_0_20px_rgba(184,161,255,0.7)]
-
-                        group-data-[collapsible=icon]:justify-center
-                        group-data-[collapsible=icon]:px-0
-                      "
+                      className={buttonClasses}
                     >
-                      <Icon
-                        size={18}
-                        className="shrink-0"
-                      />
+                      <Icon size={18} className="shrink-0" />
 
                       <span className="group-data-[collapsible=icon]:hidden">
                         {item.title}
@@ -319,7 +296,7 @@ export default function AppSidebar() {
               group-data-[collapsible=icon]:hidden
             "
           >
-            Discover More
+            {dict.sidebar.exploreMoreGroup}
           </SidebarGroupLabel>
 
           <SidebarGroupContent>
@@ -329,49 +306,14 @@ export default function AppSidebar() {
                 const active = isActive(item.href);
 
                 return (
-                  <SidebarMenuItem key={item.title}>
+                  <SidebarMenuItem key={item.href}>
                     <SidebarMenuButton
                       isActive={active}
                       tooltip={item.title}
                       render={<Link href={item.href} />}
-                      className="
-                        relative
-                        h-11
-                        w-full
-                        rounded-xl
-
-                        text-foreground-secondary
-
-                        transition-all
-                        duration-300
-
-                        hover:bg-white/6
-                        hover:text-foreground
-
-                        data-active:bg-linear-to-l
-                        data-active:from-white/10
-                        data-active:to-transparent
-
-                        data-active:text-primary
-
-                        data-active:after:absolute
-                        data-active:after:right-0
-                        data-active:after:top-0
-                        data-active:after:h-full
-                        data-active:after:w-0.5
-
-                        data-active:after:bg-white
-
-                        data-active:after:shadow-[0_0_8px_rgba(255,255,255,0.9),0_0_20px_rgba(184,161,255,0.7)]
-                      rounded-none
-                        group-data-[collapsible=icon]:justify-center
-                        group-data-[collapsible=icon]:px-0
-                      "
+                      className={buttonClasses}
                     >
-                      <Icon
-                        size={18}
-                        className="shrink-0"
-                      />
+                      <Icon size={18} className="shrink-0" />
 
                       <span className="group-data-[collapsible=icon]:hidden">
                         {item.title}
@@ -383,7 +325,7 @@ export default function AppSidebar() {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
-        
+
         {/* ================= MY SPACE ================= */}
 
         <SidebarGroup className="mt-4">
@@ -397,7 +339,7 @@ export default function AppSidebar() {
               group-data-[collapsible=icon]:hidden
             "
           >
-            My Space
+            {dict.sidebar.personalGroup}
           </SidebarGroupLabel>
 
           <SidebarGroupContent>
@@ -405,43 +347,21 @@ export default function AppSidebar() {
               <SidebarMenuItem>
                 <SidebarMenuButton
                   isActive={isActive("/my-exploration")}
-                  tooltip="My Exploration"
+                  tooltip={dict.sidebar.items.myExploration}
                   render={<Link href="/my-exploration" />}
-                  className="
-                    relative
-                    h-11
-                    w-full
-                    rounded-none
-                    text-foreground-secondary
-                    transition-all
-                    duration-300
-                    hover:bg-white/6
-                    hover:text-foreground
-                    data-active:bg-linear-to-l
-                    data-active:from-white/10
-                    data-active:to-transparent
-                    data-active:text-primary
-                    data-active:after:absolute
-                    data-active:after:right-0
-                    data-active:after:top-0
-                    data-active:after:h-full
-                    data-active:after:w-0.5
-                    data-active:after:bg-white
-                    data-active:after:shadow-[0_0_8px_rgba(255,255,255,0.9),0_0_20px_rgba(184,161,255,0.7)]
-                    group-data-[collapsible=icon]:justify-center
-                    group-data-[collapsible=icon]:px-0
-                  "
+                  className={buttonClasses}
                 >
                   <Bookmark size={18} className="shrink-0" />
 
                   <span className="group-data-[collapsible=icon]:hidden">
-                    My Exploration
+                    {dict.sidebar.items.myExploration}
                   </span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+
         {/* ================= TEST YOUR KNOWLEDGE ================= */}
 
         <SidebarGroup className="mt-4">
@@ -455,7 +375,7 @@ export default function AppSidebar() {
               group-data-[collapsible=icon]:hidden
             "
           >
-            Test Your Knowledge
+            {dict.deepSpace.cosmicQuestions.eyebrow}
           </SidebarGroupLabel>
 
           <SidebarGroupContent>
@@ -463,50 +383,20 @@ export default function AppSidebar() {
               <SidebarMenuItem>
                 <SidebarMenuButton
                   isActive={isActive("/discover/space-facts")}
-                  tooltip="Test Your Knowledge"
-                  render={
-                    <Link href="/discover/space-facts/#CosmicQuestions" />
-                  }
-                  className="
-                    relative
-                    h-11
-                    w-full
-                    rounded-none
-                    text-foreground-secondary
-                    transition-all
-                    duration-300
-
-                    hover:bg-white/6
-                    hover:text-foreground
-
-                    data-active:bg-linear-to-l
-                    data-active:from-white/10
-                    data-active:to-transparent
-                    data-active:text-primary
-
-                    data-active:after:absolute
-                    data-active:after:right-0
-                    data-active:after:top-0
-                    data-active:after:h-full
-                    data-active:after:w-0.5
-                    data-active:after:bg-white
-                    data-active:after:shadow-[0_0_8px_rgba(255,255,255,0.9),0_0_20px_rgba(184,161,255,0.7)]
-
-                    group-data-[collapsible=icon]:justify-center
-                    group-data-[collapsible=icon]:px-0
-                  "
+                  tooltip={dict.deepSpace.cosmicQuestions.eyebrow}
+                  render={<Link href="/discover/space-facts/#CosmicQuestions" />}
+                  className={buttonClasses}
                 >
                   <BrainCircuit size={18} className="shrink-0" />
 
                   <span className="group-data-[collapsible=icon]:hidden">
-                    Test Your Knowledge
+                    {dict.deepSpace.cosmicQuestions.title}
                   </span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
-
       </SidebarContent>
 
       {/* ================= FOOTER ================= */}
@@ -527,7 +417,7 @@ export default function AppSidebar() {
             text-foreground-muted
           "
         >
-          A journey beyond the known.
+          {dict.home.heroEyebrow}
         </p>
       </SidebarFooter>
     </ShadcnSidebar>

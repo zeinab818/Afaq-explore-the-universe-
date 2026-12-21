@@ -1,29 +1,31 @@
-
 "use client";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { articles, moreVerses } from "@/data/QuranData";
-
-
-
-
-const categories = [
-  "ALL",
-  ...Array.from(new Set(articles.map((article) => article.category))),
-];
+import { useLanguage } from "@/lib/i18n/context";
+import { getLocalizedQuranData } from "@/lib/i18n/data";
 
 type ReadingTab = "reflection" | "science" | "research";
 
 export default function SpaceAndQuranPage() {
+  const { locale, dict, isRtl } = useLanguage();
+  const { articles, moreVerses } = useMemo(
+    () => getLocalizedQuranData(locale),
+    [locale]
+  );
+
   const [activeIndex, setActiveIndex] = useState(0);
-  const [activeTab, setActiveTab] =
-    useState<ReadingTab>("reflection");
+  const [activeTab, setActiveTab] = useState<ReadingTab>("reflection");
   const [activeCategory, setActiveCategory] = useState("ALL");
   const [search, setSearch] = useState("");
 
-  const activeArticle = articles[activeIndex];
+  const categories = useMemo(
+    () => ["ALL", ...Array.from(new Set(articles.map((article) => article.category)))],
+    [articles]
+  );
+
+  const activeArticle = articles[activeIndex] ?? articles[0];
 
   const filteredArticles = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -31,6 +33,7 @@ export default function SpaceAndQuranPage() {
     return articles.filter((article) => {
       const categoryMatch =
         activeCategory === "ALL" ||
+        !categories.includes(activeCategory) ||
         article.category === activeCategory;
 
       const searchMatch =
@@ -45,12 +48,10 @@ export default function SpaceAndQuranPage() {
 
       return categoryMatch && searchMatch;
     });
-  }, [activeCategory, search]);
+  }, [activeCategory, articles, categories, search]);
 
   const chooseArticle = (number: string) => {
-    const nextIndex = articles.findIndex(
-      (article) => article.number === number
-    );
+    const nextIndex = articles.findIndex((article) => article.number === number);
 
     if (nextIndex >= 0) {
       setActiveIndex(nextIndex);
@@ -68,10 +69,7 @@ export default function SpaceAndQuranPage() {
       id="top"
       className="min-h-screen overflow-hidden bg-[#080910] text-[#f4efe7] selection:bg-[#c7a7ff]/30 selection:text-white"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0"
-      >
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0">
         <div className="absolute -right-48 -top-40 h-[38rem] w-[38rem] rounded-full bg-violet-600/[0.12] blur-[150px]" />
         <div className="absolute -left-48 top-[48%] h-[34rem] w-[34rem] rounded-full bg-pink-500/[0.07] blur-[150px]" />
         <div className="absolute inset-0 opacity-[0.10] [background-image:radial-gradient(#fff_0.6px,transparent_0.6px)] [background-size:30px_30px]" />
@@ -82,7 +80,7 @@ export default function SpaceAndQuranPage() {
           <Link
             href="/"
             className="flex items-center gap-3"
-            aria-label="Āfāq home"
+            aria-label={dict.common.brandName}
           >
             <span className="grid h-10 w-10 place-items-center rounded-full border border-[#e7c98b]/40 text-lg text-[#e7c98b]">
               ✳
@@ -90,43 +88,32 @@ export default function SpaceAndQuranPage() {
 
             <span>
               <span className="block text-sm font-semibold tracking-[0.32em]">
-                ĀFĀQ
+                {dict.common.brandLatin}
               </span>
               <span className="mt-1 block text-[8px] uppercase tracking-[0.25em] text-white/35">
-                A space for wonder
+                {dict.quran.brandSubtitle}
               </span>
             </span>
           </Link>
 
           <nav className="hidden items-center gap-8 text-[10px] uppercase tracking-[0.16em] text-white/45 md:flex">
-            <Link
-              href="/solarsystem/planets"
-              className="transition hover:text-white"
-            >
-              Solar system
+            <Link href="/solarSystem/planets" className="transition hover:text-white">
+              {dict.nav.planets}
             </Link>
-            <Link
-              href="/missions"
-              className="transition hover:text-white"
-            >
-              Missions
+            <Link href="/missions" className="transition hover:text-white">
+              {dict.sidebar.items.missions}
             </Link>
-            <Link
-              href="/discover"
-              className="transition hover:text-white"
-            >
-              Discover
+            <Link href="/discover" className="transition hover:text-white">
+              {dict.nav.discover}
             </Link>
-            <span className="text-[#e7c98b]">
-              Qur’an & cosmos
-            </span>
+            <span className="text-[#e7c98b]">{dict.sidebar.items.quran}</span>
           </nav>
 
           <a
             href="#atlas"
             className="rounded-full border border-white/15 px-4 py-2 text-[9px] uppercase tracking-[0.16em] text-white/70 transition hover:border-[#e7c98b]/60 hover:text-[#e7c98b]"
           >
-            Begin exploring ↘
+            {dict.common.startExploring} {isRtl ? "↙" : "↘"}
           </a>
         </header>
 
@@ -135,24 +122,31 @@ export default function SpaceAndQuranPage() {
           <div className="relative z-10">
             <p className="flex items-center gap-3 text-[9px] uppercase tracking-[0.34em] text-[#e7c98b]">
               <span className="h-px w-9 bg-[#e7c98b]/70" />
-              Revelation · Reflection · The cosmos
+              {dict.quran.heroEyebrow}
             </p>
 
-            <h1 className="mt-8 max-w-3xl font-serif text-[clamp(3.6rem,8vw,7.8rem)] leading-[0.88] tracking-[-0.055em] text-[#f4efe7]">
-              When the
-              <br />
-              <span className="italic text-[#c8b5ed]">
-                heavens
-              </span>
-              <br />
-              invite us to think.
+            <h1 className="mt-8 max-w-3xl font-serif text-[clamp(3rem,6.5vw,6.8rem)] leading-[1.02] tracking-[-0.04em] text-[#f4efe7]">
+              {isRtl ? (
+                <>
+                  حين تدعونا
+                  <br />
+                  <span className="italic text-[#c8b5ed]">السماوات</span>
+                  <br />
+                  إلى التفكّر.
+                </>
+              ) : (
+                <>
+                  When the
+                  <br />
+                  <span className="italic text-[#c8b5ed]">heavens</span>
+                  <br />
+                  invite us to think.
+                </>
+              )}
             </h1>
 
             <p className="mt-8 max-w-lg text-sm leading-8 text-white/55">
-              A considered journey through Qur’anic verses,
-              trusted tafsir, and the discoveries of astronomy.
-              Different ways of knowing, brought together with
-              curiosity and care.
+              {dict.quran.heroSubtitle}
             </p>
 
             <div className="mt-10 flex flex-wrap items-center gap-5">
@@ -160,42 +154,35 @@ export default function SpaceAndQuranPage() {
                 href="#atlas"
                 className="group inline-flex items-center gap-4 rounded-full bg-[#e7c98b] px-6 py-3.5 text-[10px] font-semibold uppercase tracking-[0.15em] text-[#17131a] transition hover:bg-[#f2ddb0]"
               >
-                Explore the atlas
-                <span className="transition group-hover:translate-y-1">
-                  ↓
-                </span>
+                {isRtl ? "تصفّح الأطلس القرآني" : "Explore the atlas"}
+                <span className="transition group-hover:translate-y-1">↓</span>
               </a>
 
               <span className="text-[9px] uppercase tracking-[0.18em] text-white/30">
-                {articles.length.toString().padStart(2, "0")} guided explorations
+                {articles.length.toString().padStart(2, "0")}{" "}
+                {isRtl ? "تأملاً معرفياً موجّهاً" : "guided explorations"}
               </span>
             </div>
 
             <div className="mt-16 grid max-w-lg grid-cols-3 border-t border-white/10 pt-5">
               <div>
-                <p className="font-serif text-2xl text-[#e7c98b]">
-                  01
-                </p>
-                <p className="mt-1 text-[8px] uppercase tracking-[0.17em] text-white/35">
-                  Read the verse
+                <p className="font-serif text-2xl text-[#e7c98b]">01</p>
+                <p className="mt-1 text-[9px] uppercase tracking-[0.17em] text-white/35">
+                  {isRtl ? "اقرأ الآية" : "Read the verse"}
                 </p>
               </div>
 
               <div>
-                <p className="font-serif text-2xl text-[#c8b5ed]">
-                  02
-                </p>
-                <p className="mt-1 text-[8px] uppercase tracking-[0.17em] text-white/35">
-                  Understand context
+                <p className="font-serif text-2xl text-[#c8b5ed]">02</p>
+                <p className="mt-1 text-[9px] uppercase tracking-[0.17em] text-white/35">
+                  {isRtl ? "افهم السياق والتفسير" : "Understand context"}
                 </p>
               </div>
 
               <div>
-                <p className="font-serif text-2xl text-[#f0a9c7]">
-                  03
-                </p>
-                <p className="mt-1 text-[8px] uppercase tracking-[0.17em] text-white/35">
-                  Explore the science
+                <p className="font-serif text-2xl text-[#f0a9c7]">03</p>
+                <p className="mt-1 text-[9px] uppercase tracking-[0.17em] text-white/35">
+                  {isRtl ? "استكشف الرصد العلمي" : "Explore the science"}
                 </p>
               </div>
             </div>
@@ -207,9 +194,13 @@ export default function SpaceAndQuranPage() {
 
             <div className="relative aspect-[1.08/1] overflow-hidden rounded-[46%_46%_3rem_3rem] border border-white/10 bg-[#111421]">
               <Image
-              fill
+                fill
                 src="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1800&q=90"
-                alt="A luminous field of distant galaxies and stars"
+                alt={
+                  isRtl
+                    ? "حقلٌ مضيء من المجرات والنجوم البعيدة"
+                    : "A luminous field of distant galaxies and stars"
+                }
                 className="h-full w-full object-cover opacity-75"
               />
 
@@ -217,20 +208,20 @@ export default function SpaceAndQuranPage() {
 
               <div className="absolute inset-x-0 bottom-0 p-7 text-center sm:p-12">
                 <p className="text-[8px] uppercase tracking-[0.32em] text-[#e7c98b]">
-                  A moment for contemplation
+                  {isRtl ? "وقفةٌ للتدبّر" : "A moment for contemplation"}
                 </p>
 
                 <p
                   dir="rtl"
+                  lang="ar"
                   className="mt-5 font-serif text-2xl leading-[2] text-[#f3dfb9] sm:text-3xl"
                 >
-                  إِنَّ فِي خَلْقِ السَّمَاوَاتِ وَالْأَرْضِ
-                  وَاخْتِلَافِ اللَّيْلِ وَالنَّهَارِ لَآيَاتٍ
-                  لِأُولِي الْأَلْبَابِ
+                  إِنَّ فِي خَلْقِ السَّمَاوَاتِ وَالْأَرْضِ وَاخْتِلَافِ
+                  اللَّيْلِ وَالنَّهَارِ لَآيَاتٍ لِأُولِي الْأَلْبَابِ
                 </p>
 
                 <p className="mt-3 text-[9px] uppercase tracking-[0.2em] text-white/50">
-                  Āl ‘Imrān · 3:190
+                  {isRtl ? "آل عمران · 3:190" : "Āl ‘Imrān · 3:190"}
                 </p>
 
                 <a
@@ -239,17 +230,19 @@ export default function SpaceAndQuranPage() {
                   rel="noreferrer"
                   className="mt-5 inline-flex border-b border-[#e7c98b]/50 pb-1 text-[9px] uppercase tracking-[0.18em] text-[#e7c98b] transition hover:text-white"
                 >
-                  Read in context ↗
+                  {dict.quran.quranLinkLabel} {isRtl ? "↖" : "↗"}
                 </a>
               </div>
             </div>
 
-            <div className="absolute -left-3 top-[18%] hidden rounded-full border border-white/10 bg-[#111421]/85 px-4 py-3 text-[8px] uppercase tracking-[0.18em] text-white/65 shadow-2xl backdrop-blur sm:block">
-              Wonder begins with a question
+            <div className="absolute -start-3 top-[18%] hidden rounded-full border border-white/10 bg-[#111421]/85 px-4 py-3 text-[9px] uppercase tracking-[0.18em] text-white/65 shadow-2xl backdrop-blur sm:block">
+              {isRtl ? "الدهشة تبدأ بسؤال" : "Wonder begins with a question"}
             </div>
 
-            <div className="absolute -right-3 bottom-[23%] hidden rounded-full border border-[#e7c98b]/25 bg-[#111421]/90 px-4 py-3 text-[8px] uppercase tracking-[0.18em] text-[#e7c98b] shadow-2xl backdrop-blur sm:block">
-              Explore · Reflect · Learn
+            <div className="absolute -end-3 bottom-[23%] hidden rounded-full border border-[#e7c98b]/25 bg-[#111421]/90 px-4 py-3 text-[9px] uppercase tracking-[0.18em] text-[#e7c98b] shadow-2xl backdrop-blur sm:block">
+              {isRtl
+                ? "استكشف · تأمّل · تعلّم"
+                : "Explore · Reflect · Learn"}
             </div>
           </div>
         </section>
@@ -258,43 +251,43 @@ export default function SpaceAndQuranPage() {
         <section className="border-y border-white/[0.08] bg-white/[0.018]">
           <div className="mx-auto grid max-w-[1500px] gap-8 px-5 py-8 sm:px-8 md:grid-cols-3 lg:px-14">
             <div className="flex gap-4">
-              <span className="font-serif text-3xl text-[#e7c98b]">
-                I.
-              </span>
+              <span className="font-serif text-3xl text-[#e7c98b]">I.</span>
               <div>
-                <h2 className="text-[10px] uppercase tracking-[0.18em] text-white/85">
-                  Qur’anic text & tafsir
+                <h2 className="text-[11px] uppercase tracking-[0.18em] text-white/85">
+                  {isRtl ? "النص القرآني والتفسير" : "Qur’anic text & tafsir"}
                 </h2>
                 <p className="mt-2 text-xs leading-6 text-white/40">
-                  The verse, its context, and recognized explanations—without taking words out of context.
+                  {isRtl
+                    ? "الآية الكريمة في سياقها مع الرجوع إلى التفاسير المعتمدة دون اجتزاءٍ أو تكلّف."
+                    : "The verse, its context, and recognized explanations—without taking words out of context."}
                 </p>
               </div>
             </div>
 
             <div className="flex gap-4">
-              <span className="font-serif text-3xl text-[#c8b5ed]">
-                II.
-              </span>
+              <span className="font-serif text-3xl text-[#c8b5ed]">II.</span>
               <div>
-                <h2 className="text-[10px] uppercase tracking-[0.18em] text-white/85">
-                  Science
+                <h2 className="text-[11px] uppercase tracking-[0.18em] text-white/85">
+                  {isRtl ? "العلم والرصد" : "Science"}
                 </h2>
                 <p className="mt-2 text-xs leading-6 text-white/40">
-                  Established observations, scientific models, and what current evidence can actually tell us.
+                  {isRtl
+                    ? "الأرصاد المثبتة، والنماذج العلمية، وما تُخبرنا به الأدلة التجريبية فعلاً."
+                    : "Established observations, scientific models, and what current evidence can actually tell us."}
                 </p>
               </div>
             </div>
 
             <div className="flex gap-4">
-              <span className="font-serif text-3xl text-[#f0a9c7]">
-                III.
-              </span>
+              <span className="font-serif text-3xl text-[#f0a9c7]">III.</span>
               <div>
-                <h2 className="text-[10px] uppercase tracking-[0.18em] text-white/85">
-                  Research & sources
+                <h2 className="text-[11px] uppercase tracking-[0.18em] text-white/85">
+                  {isRtl ? "البحث والمصادر" : "Research & sources"}
                 </h2>
                 <p className="mt-2 text-xs leading-6 text-white/40">
-                  Follow the evidence to primary institutions and research material. Distinguish findings from open questions.
+                  {isRtl
+                    ? "تتبّع المعرفة من مصادرها العلمية الأصيلة مع الفصل الدقيق بين الحقائق والأسئلة المفتوحة."
+                    : "Follow the evidence to primary institutions and research material. Distinguish findings from open questions."}
                 </p>
               </div>
             </div>
@@ -309,21 +302,33 @@ export default function SpaceAndQuranPage() {
           <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
             <div>
               <p className="text-[9px] uppercase tracking-[0.32em] text-[#e7c98b]">
-                The Āfāq field guide
+                {isRtl ? "دليل آفاق المعرفي" : "The Āfāq field guide"}
               </p>
               <h2 className="mt-4 font-serif text-4xl leading-tight sm:text-6xl">
-                Choose a question.
-                <br />
-                <span className="italic text-white/40">
-                  Follow it further.
-                </span>
+                {isRtl ? (
+                  <>
+                    اختر سؤالاً.
+                    <br />
+                    <span className="italic text-white/40">
+                      وتتبّع آفاقه عن قرب.
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    Choose a question.
+                    <br />
+                    <span className="italic text-white/40">
+                      Follow it further.
+                    </span>
+                  </>
+                )}
               </h2>
             </div>
 
             <p className="max-w-md text-xs leading-7 text-white/45">
-              Select a subject from the index. Its verse, interpretive
-              context, scientific perspective, and further reading
-              will unfold beside it.
+              {isRtl
+                ? "اختر موضوعاً من الفهرس؛ وستُعرض أمامك الآية الكريمة وسياقها التفسيري والمنظور العلمي ومصادر الاستزادة."
+                : "Select a subject from the index. Its verse, interpretive context, scientific perspective, and further reading will unfold beside it."}
             </p>
           </div>
 
@@ -334,13 +339,17 @@ export default function SpaceAndQuranPage() {
                   key={category}
                   type="button"
                   onClick={() => setActiveCategory(category)}
-                  className={`rounded-full px-3.5 py-2 text-[8px] uppercase tracking-[0.13em] transition ${
+                  className={`rounded-full px-3.5 py-2 text-[10px] uppercase tracking-[0.13em] transition ${
                     activeCategory === category
                       ? "bg-[#e7c98b] text-[#17131a]"
                       : "border border-white/10 text-white/45 hover:border-white/30 hover:text-white"
                   }`}
                 >
-                  {category === "ALL" ? "All subjects" : category}
+                  {category === "ALL"
+                    ? isRtl
+                      ? "جميع الموضوعات"
+                      : "All subjects"
+                    : category}
                 </button>
               ))}
             </div>
@@ -350,7 +359,7 @@ export default function SpaceAndQuranPage() {
               <input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Find a subject or verse..."
+                placeholder={dict.quran.searchPlaceholder}
                 className="w-full bg-transparent text-xs text-white outline-none placeholder:text-white/30"
               />
             </label>
@@ -359,25 +368,24 @@ export default function SpaceAndQuranPage() {
           <div className="mt-10 grid gap-10 xl:grid-cols-[0.72fr_1.28fr] xl:gap-14">
             <aside>
               <div className="mb-5 flex items-center justify-between">
-                <p className="text-[8px] uppercase tracking-[0.25em] text-white/35">
-                  Exploration index
+                <p className="text-[9px] uppercase tracking-[0.25em] text-white/35">
+                  {isRtl ? "فهرس التأملات" : "Exploration index"}
                 </p>
-                <p className="text-[8px] tabular-nums text-white/30">
+                <p className="text-[9px] tabular-nums text-white/30">
                   {filteredArticles.length} / {articles.length}
                 </p>
               </div>
 
-              <div className="max-h-[760px] overflow-y-auto border-t border-white/10 pr-2 [scrollbar-color:#6f6385_transparent] [scrollbar-width:thin]">
+              <div className="max-h-[760px] overflow-y-auto border-t border-white/10 pe-2 [scrollbar-color:#6f6385_transparent] [scrollbar-width:thin]">
                 {filteredArticles.map((article) => {
-                  const isActive =
-                    article.number === activeArticle.number;
+                  const isActive = article.number === activeArticle.number;
 
                   return (
                     <button
                       key={article.number}
                       type="button"
                       onClick={() => chooseArticle(article.number)}
-                      className={`group grid w-full grid-cols-[2.5rem_1fr_auto] items-center gap-3 border-b border-white/[0.08] py-5 text-left transition ${
+                      className={`group grid w-full grid-cols-[2.5rem_1fr_auto] items-center gap-3 border-b border-white/[0.08] py-5 text-start transition ${
                         isActive
                           ? "bg-white/[0.045]"
                           : "hover:bg-white/[0.025]"
@@ -403,7 +411,7 @@ export default function SpaceAndQuranPage() {
                         >
                           {article.title}
                         </span>
-                        <span className="mt-1 block truncate text-[8px] uppercase tracking-[0.16em] text-white/30">
+                        <span className="mt-1 block truncate text-[9px] uppercase tracking-[0.16em] text-white/30">
                           {article.category} · {article.reference}
                         </span>
                       </span>
@@ -412,10 +420,10 @@ export default function SpaceAndQuranPage() {
                         className={`text-lg transition ${
                           isActive
                             ? "translate-x-0 text-[#e7c98b]"
-                            : "-translate-x-1 text-white/20 group-hover:translate-x-0 group-hover:text-white/70"
+                            : "text-white/20 group-hover:text-white/70"
                         }`}
                       >
-                        ↗
+                        {isRtl ? "↖" : "↗"}
                       </span>
                     </button>
                   );
@@ -423,7 +431,7 @@ export default function SpaceAndQuranPage() {
 
                 {!filteredArticles.length && (
                   <p className="py-12 text-center text-xs text-white/40">
-                    No subjects found. Try another search.
+                    {dict.quran.noMatches}
                   </p>
                 )}
               </div>
@@ -444,7 +452,7 @@ export default function SpaceAndQuranPage() {
 
                 <div className="relative flex min-h-[270px] flex-col justify-between p-6 sm:min-h-[360px] sm:p-10">
                   <div className="flex items-center justify-between">
-                    <span className="border border-white/20 bg-black/20 px-3 py-2 text-[8px] uppercase tracking-[0.2em] text-white/75 backdrop-blur">
+                    <span className="border border-white/20 bg-black/20 px-3 py-2 text-[9px] uppercase tracking-[0.2em] text-white/75 backdrop-blur">
                       {activeArticle.tag}
                     </span>
                     <span className="font-serif text-4xl text-white/60">
@@ -453,8 +461,8 @@ export default function SpaceAndQuranPage() {
                   </div>
 
                   <div className="max-w-xl">
-                    <p className="text-[8px] uppercase tracking-[0.25em] text-[#e7c98b]">
-                      Start with a question
+                    <p className="text-[9px] uppercase tracking-[0.25em] text-[#e7c98b]">
+                      {isRtl ? "نبدأ بسؤال" : "Start with a question"}
                     </p>
                     <h3 className="mt-3 font-serif text-3xl leading-tight sm:text-5xl">
                       {activeArticle.question}
@@ -467,19 +475,20 @@ export default function SpaceAndQuranPage() {
               </div>
 
               <div className="grid lg:grid-cols-[0.9fr_1.1fr]">
-                <div className="border-b border-white/10 p-6 sm:p-9 lg:border-b-0 lg:border-r">
-                  <p className="text-[8px] uppercase tracking-[0.25em] text-[#e7c98b]">
-                    The Qur’anic passage
+                <div className="border-b border-white/10 p-6 sm:p-9 lg:border-b-0 lg:border-e">
+                  <p className="text-[9px] uppercase tracking-[0.25em] text-[#e7c98b]">
+                    {isRtl ? "النص القرآني الكريم" : "The Qur’anic passage"}
                   </p>
 
                   <blockquote
                     dir="rtl"
+                    lang="ar"
                     className="mt-6 text-right font-serif text-2xl leading-[2.1] text-[#f0d9aa]"
                   >
                     {activeArticle.verse}
                   </blockquote>
 
-                  <p className="mt-4 text-right text-[9px] uppercase tracking-[0.15em] text-white/35">
+                  <p className="mt-4 text-right text-[10px] uppercase tracking-[0.15em] text-white/35">
                     {activeArticle.reference}
                   </p>
 
@@ -487,9 +496,9 @@ export default function SpaceAndQuranPage() {
                     href={activeArticle.quran}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-7 inline-flex items-center gap-2 border-b border-[#e7c98b]/40 pb-1 text-[9px] uppercase tracking-[0.16em] text-[#e7c98b] transition hover:text-white"
+                    className="mt-7 inline-flex items-center gap-2 border-b border-[#e7c98b]/40 pb-1 text-[10px] uppercase tracking-[0.16em] text-[#e7c98b] transition hover:text-white"
                   >
-                    Read the complete passage ↗
+                    {dict.quran.quranLinkLabel} {isRtl ? "↖" : "↗"}
                   </a>
                 </div>
 
@@ -498,13 +507,13 @@ export default function SpaceAndQuranPage() {
                     <button
                       type="button"
                       onClick={() => setActiveTab("reflection")}
-                      className={`relative pb-4 text-[8px] uppercase tracking-[0.15em] transition ${
+                      className={`relative pb-4 text-[10px] uppercase tracking-[0.15em] transition ${
                         activeTab === "reflection"
                           ? "text-[#e7c98b]"
                           : "text-white/35 hover:text-white"
                       }`}
                     >
-                      Tafsir & context
+                      {dict.quran.tabs.reflection}
                       {activeTab === "reflection" && (
                         <span className="absolute inset-x-0 bottom-0 h-px bg-[#e7c98b]" />
                       )}
@@ -513,13 +522,13 @@ export default function SpaceAndQuranPage() {
                     <button
                       type="button"
                       onClick={() => setActiveTab("science")}
-                      className={`relative pb-4 text-[8px] uppercase tracking-[0.15em] transition ${
+                      className={`relative pb-4 text-[10px] uppercase tracking-[0.15em] transition ${
                         activeTab === "science"
                           ? "text-[#c8b5ed]"
                           : "text-white/35 hover:text-white"
                       }`}
                     >
-                      Scientific view
+                      {dict.quran.tabs.science}
                       {activeTab === "science" && (
                         <span className="absolute inset-x-0 bottom-0 h-px bg-[#c8b5ed]" />
                       )}
@@ -528,27 +537,24 @@ export default function SpaceAndQuranPage() {
                     <button
                       type="button"
                       onClick={() => setActiveTab("research")}
-                      className={`relative pb-4 text-[8px] uppercase tracking-[0.15em] transition ${
+                      className={`relative pb-4 text-[10px] uppercase tracking-[0.15em] transition ${
                         activeTab === "research"
                           ? "text-[#f0a9c7]"
                           : "text-white/35 hover:text-white"
                       }`}
                     >
-                      Research notes
+                      {dict.quran.tabs.research}
                       {activeTab === "research" && (
                         <span className="absolute inset-x-0 bottom-0 h-px bg-[#f0a9c7]" />
                       )}
                     </button>
                   </div>
 
-                  <div
-                    className="min-h-[190px] py-7"
-                    aria-live="polite"
-                  >
+                  <div className="min-h-[190px] py-7" aria-live="polite">
                     {activeTab === "reflection" && (
                       <>
-                        <p className="text-[8px] uppercase tracking-[0.2em] text-[#e7c98b]">
-                          Meaning before comparison
+                        <p className="text-[10px] uppercase tracking-[0.2em] text-[#e7c98b]">
+                          {dict.quran.tafsirHeading}
                         </p>
                         <p className="mt-4 text-xs leading-8 text-white/65">
                           {activeArticle.tafsirNote}
@@ -558,16 +564,16 @@ export default function SpaceAndQuranPage() {
 
                     {activeTab === "science" && (
                       <>
-                        <p className="text-[8px] uppercase tracking-[0.2em] text-[#c8b5ed]">
-                          What astronomy tells us
+                        <p className="text-[10px] uppercase tracking-[0.2em] text-[#c8b5ed]">
+                          {dict.quran.scienceHeading}
                         </p>
                         <p className="mt-4 text-xs leading-8 text-white/65">
                           {activeArticle.scienceNote}
                         </p>
 
-                        <div className="mt-5 border-l border-pink-300/50 pl-4">
-                          <p className="text-[8px] uppercase tracking-[0.18em] text-pink-200">
-                            A necessary distinction
+                        <div className="mt-5 border-s border-pink-300/50 ps-4">
+                          <p className="text-[10px] uppercase tracking-[0.18em] text-pink-200">
+                            {dict.quran.boundaryHeading}
                           </p>
                           <p className="mt-2 text-[11px] leading-6 text-white/45">
                             {activeArticle.boundary}
@@ -578,15 +584,16 @@ export default function SpaceAndQuranPage() {
 
                     {activeTab === "research" && (
                       <>
-                        <p className="text-[8px] uppercase tracking-[0.2em] text-[#f0a9c7]">
-                          Continue beyond this page
+                        <p className="text-[10px] uppercase tracking-[0.2em] text-[#f0a9c7]">
+                          {isRtl
+                            ? "استزد من المصادر الموثوقة"
+                            : "Continue beyond this page"}
                         </p>
 
                         <p className="mt-4 text-xs leading-7 text-white/55">
-                          Use the source links to explore the topic further.
-                          Scientific research is a process of testing and
-                          revising explanations; a source is not proof of
-                          a connection to a verse by itself.
+                          {isRtl
+                            ? "استخدم روابط المصادر للتوسع في الموضوع العلمي. البحث العلمي مسارٌ متجدد من الاختبار والمراجعة؛ ووجود رابطٍ علمي لا يُعد بحد ذاته برهاناً على تفسيرٍ معيّن للآية."
+                            : "Use the source links to explore the topic further. Scientific research is a process of testing and revising explanations; a source is not proof of a connection to a verse by itself."}
                         </p>
 
                         <div className="mt-6 flex flex-wrap gap-3">
@@ -594,18 +601,18 @@ export default function SpaceAndQuranPage() {
                             href={activeArticle.science}
                             target="_blank"
                             rel="noreferrer"
-                            className="rounded-full border border-white/15 px-4 py-2.5 text-[8px] uppercase tracking-[0.14em] text-white/70 transition hover:border-[#c8b5ed]/60 hover:text-[#c8b5ed]"
+                            className="rounded-full border border-white/15 px-4 py-2.5 text-[10px] uppercase tracking-[0.14em] text-white/70 transition hover:border-[#c8b5ed]/60 hover:text-[#c8b5ed]"
                           >
-                            Science overview ↗
+                            {dict.quran.scienceLinkLabel} {isRtl ? "↖" : "↗"}
                           </a>
 
                           <a
                             href={activeArticle.research}
                             target="_blank"
                             rel="noreferrer"
-                            className="rounded-full border border-white/15 px-4 py-2.5 text-[8px] uppercase tracking-[0.14em] text-white/70 transition hover:border-[#f0a9c7]/60 hover:text-[#f0a9c7]"
+                            className="rounded-full border border-white/15 px-4 py-2.5 text-[10px] uppercase tracking-[0.14em] text-white/70 transition hover:border-[#f0a9c7]/60 hover:text-[#f0a9c7]"
                           >
-                            Research source ↗
+                            {dict.quran.researchLinkLabel} {isRtl ? "↖" : "↗"}
                           </a>
                         </div>
                       </>
@@ -613,18 +620,24 @@ export default function SpaceAndQuranPage() {
                   </div>
 
                   <div className="flex items-center justify-between border-t border-white/10 pt-5">
-                    <span className="text-[8px] uppercase tracking-[0.16em] text-white/25">
-                      {activeIndex + 1} of {articles.length}
+                    <span className="text-[10px] uppercase tracking-[0.16em] text-white/25">
+                      {activeIndex + 1} / {articles.length}
                     </span>
 
                     <button
                       type="button"
                       onClick={nextArticle}
-                      className="group inline-flex items-center gap-3 text-[8px] uppercase tracking-[0.16em] text-[#e7c98b] transition hover:text-white"
+                      className="group inline-flex items-center gap-3 text-[10px] uppercase tracking-[0.16em] text-[#e7c98b] transition hover:text-white"
                     >
-                      Next exploration
-                      <span className="transition group-hover:translate-x-1">
-                        →
+                      {dict.quran.nextArticle}
+                      <span
+                        className={`transition ${
+                          isRtl
+                            ? "group-hover:-translate-x-1"
+                            : "group-hover:translate-x-1"
+                        }`}
+                      >
+                        {isRtl ? "←" : "→"}
                       </span>
                     </button>
                   </div>
@@ -638,21 +651,16 @@ export default function SpaceAndQuranPage() {
         <section className="border-t border-white/[0.08] bg-[#0d0e17]">
           <div className="mx-auto grid max-w-[1500px] gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[0.7fr_1.3fr] lg:px-14 lg:py-24">
             <div>
-              <p className="text-[8px] uppercase tracking-[0.3em] text-[#e7c98b]">
-                Keep exploring
+              <p className="text-[9px] uppercase tracking-[0.3em] text-[#e7c98b]">
+                {isRtl ? "واصل التدبّر" : "Keep exploring"}
               </p>
 
               <h2 className="mt-4 font-serif text-4xl leading-tight sm:text-5xl">
-                Verses to
-                <br />
-                <span className="italic text-white/40">
-                  return to.
-                </span>
+                {dict.quran.moreVersesTitle}
               </h2>
 
               <p className="mt-5 max-w-sm text-xs leading-7 text-white/40">
-                A reading list for further reflection. Explore each
-                passage in its full context and consult reliable tafsir.
+                {dict.quran.moreVersesSubtitle}
               </p>
             </div>
 
@@ -669,19 +677,20 @@ export default function SpaceAndQuranPage() {
                     <span className="font-serif text-xl text-[#e7c98b]/70">
                       0{index + 1}
                     </span>
-                    <span className="text-white/25 transition group-hover:translate-x-1 group-hover:text-[#e7c98b]">
-                      ↗
+                    <span className="text-white/25 transition group-hover:text-[#e7c98b]">
+                      {isRtl ? "↖" : "↗"}
                     </span>
                   </div>
 
                   <p
                     dir="rtl"
+                    lang="ar"
                     className="mt-4 text-right font-serif text-lg leading-[2] text-[#ead7b2]"
                   >
                     {item.verse}
                   </p>
 
-                  <p className="mt-2 text-[8px] uppercase tracking-[0.15em] text-white/50">
+                  <p className="mt-2 text-[9px] uppercase tracking-[0.15em] text-white/50">
                     {item.reference}
                   </p>
 
@@ -695,18 +704,17 @@ export default function SpaceAndQuranPage() {
         </section>
 
         <footer className="border-t border-white/10 px-5 py-8 sm:px-8 lg:px-14">
-          <div className="mx-auto flex max-w-[1500px] flex-col gap-3 text-[8px] uppercase tracking-[0.18em] text-white/25 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mx-auto flex max-w-[1500px] flex-col gap-3 text-[9px] uppercase tracking-[0.18em] text-white/25 sm:flex-row sm:items-center sm:justify-between">
             <span>
-              © {new Date().getFullYear()} Āfāq — Explore the Universe
+              © {new Date().getFullYear()} {dict.metadata.title}
             </span>
             <span>
-              Contemplation · Reliable tafsir · Evidence-led astronomy
+              {isRtl
+                ? "التدبّر · التفسير الموثوق · علم الفلك الرصين"
+                : "Contemplation · Reliable tafsir · Evidence-led astronomy"}
             </span>
-            <a
-              href="#top"
-              className="transition hover:text-[#e7c98b]"
-            >
-              Return to the beginning ↑
+            <a href="#top" className="transition hover:text-[#e7c98b]">
+              {isRtl ? "العودة إلى الأعلى ↑" : "Return to the beginning ↑"}
             </a>
           </div>
         </footer>

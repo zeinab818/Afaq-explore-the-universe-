@@ -19,6 +19,13 @@ import {
 import { MoonCalendarResponse, MoonEvent } from "@/types/moonI";
 
 import OthersMoons from "@/components/ui/Moons/OthersMoons";
+import { useLanguage } from "@/lib/i18n/context";
+import type { Locale } from "@/lib/i18n/config";
+import {
+  formatDate as formatI18nDate,
+  formatNumber as formatI18nNumber,
+  formatTime as formatI18nTime,
+} from "@/lib/i18n/format";
 interface MoonClientProps {
   initialParams: {
     lat?: string;
@@ -85,12 +92,17 @@ async function getMoonData(
    FORMATTERS
 ============================================================ */
 
-function formatMoonAge(ageDays: number): string {
+function formatMoonAge(ageDays: number, locale: Locale): string {
   const safeDays = Math.max(0, ageDays);
-
   const days = Math.floor(safeDays);
-
   const hours = Math.round((safeDays - days) * 24);
+
+  if (locale === "ar") {
+    if (hours >= 24) return `${days + 1} يوماً`;
+    if (hours === 0) return `${days} يوماً`;
+    if (days === 0) return `${hours} ساعة`;
+    return `${days} يوماً و${hours} ساعة`;
+  }
 
   if (hours >= 24) {
     return `${days + 1} days old`;
@@ -107,51 +119,68 @@ function formatMoonAge(ageDays: number): string {
   return `${days} days, ${hours} hours old`;
 }
 
-function formatNumber(value: number): string {
-  return new Intl.NumberFormat("en-US", {
+function formatNumber(value: number, locale: Locale): string {
+  return formatI18nNumber(value, locale, {
     maximumFractionDigits: 2,
-  }).format(value);
+  });
 }
 
 function formatCoordinate(
   value: number,
   positive: string,
   negative: string,
+  locale: Locale,
 ): string {
-  return `${Math.abs(value).toFixed(4)}° ${value >= 0 ? positive : negative}`;
+  return `${formatI18nNumber(Math.abs(value), locale, {
+    minimumFractionDigits: 4,
+    maximumFractionDigits: 4,
+  })}° ${value >= 0 ? positive : negative}`;
 }
 
-function formatDegrees(value: number): string {
-  return `${value.toFixed(1)}°`;
+function formatDegrees(value: number, locale: Locale): string {
+  return `${formatI18nNumber(value, locale, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  })}°`;
 }
 
-function formatDate(date: string | null | undefined): string {
-  if (!date) {
-    return "—";
-  }
-
-  return new Date(date).toLocaleString("en-US", {
+function formatDate(date: string | null | undefined, locale: Locale): string {
+  if (!date) return "—";
+  return formatI18nDate(date, locale, {
     dateStyle: "medium",
     timeStyle: "short",
   });
 }
 
-function formatTime(date: string | null | undefined): string {
-  if (!date) {
-    return "—";
-  }
-
-  return new Date(date).toLocaleTimeString("en-US", {
+function formatTime(date: string | null | undefined, locale: Locale): string {
+  if (!date) return "—";
+  return formatI18nTime(date, locale, {
     hour: "numeric",
     minute: "2-digit",
   });
 }
+
+const ZODIAC_SIGNS_AR: Record<string, string> = {
+  Aries: "الحمل",
+  Taurus: "الثور",
+  Gemini: "الجوزاء",
+  Cancer: "السرطان",
+  Leo: "الأسد",
+  Virgo: "العذراء",
+  Libra: "الميزان",
+  Scorpio: "العقرب",
+  Sagittarius: "القوس",
+  Capricorn: "الجدي",
+  Aquarius: "الدلو",
+  Pisces: "الحوت",
+};
 
 /* ============================================================
    MOON PAGE
 ============================================================ */
 
 export default function MoonClient({ initialParams }: MoonClientProps) {
+  const { locale, dict, isRtl } = useLanguage();
   const latitude = initialParams.lat ?? "30.0444";
   const longitude = initialParams.lon ?? "31.2357";
 
@@ -247,31 +276,47 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
 
   const visibleNow = altitude > 0;
 
+  const localizedPhaseName =
+    dict.solarSystem.moonsPage.phases[phase.name] ?? phase.name;
+
   const upcomingPhases = nextPhases
     ? [
         {
           key: "new_moon",
-          title: "New Moon",
+          title: dict.solarSystem.moonsPage.phases["New Moon"] ?? "New Moon",
           date: nextPhases.new_moon,
-          description: "A new chapter begins.",
+          description: isRtl
+            ? "بداية دورةٍ قمرية جديدة."
+            : "A new chapter begins.",
         },
         {
           key: "first_quarter",
-          title: "First Quarter",
+          title:
+            dict.solarSystem.moonsPage.phases["First Quarter"] ??
+            "First Quarter",
           date: nextPhases.first_quarter,
-          description: "The Moon reaches its first quarter.",
+          description: isRtl
+            ? "يبلغ القمر طور التربيع الأول."
+            : "The Moon reaches its first quarter.",
         },
         {
           key: "full_moon",
-          title: "Full Moon",
+          title:
+            dict.solarSystem.moonsPage.phases["Full Moon"] ?? "Full Moon",
           date: nextPhases.full_moon,
-          description: "The lunar disk appears fully illuminated.",
+          description: isRtl
+            ? "يبدو قرص القمر مضاءً بالكامل."
+            : "The lunar disk appears fully illuminated.",
         },
         {
           key: "last_quarter",
-          title: "Last Quarter",
+          title:
+            dict.solarSystem.moonsPage.phases["Last Quarter"] ??
+            "Last Quarter",
           date: nextPhases.last_quarter,
-          description: "The illuminated portion begins its final turn.",
+          description: isRtl
+            ? "يدخل الجزء المضاء مرحلته الأخيرة."
+            : "The illuminated portion begins its final turn.",
         },
       ]
         .filter((phase) => phase.date)
@@ -426,7 +471,7 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
               >
                 <Moon size={15} strokeWidth={1.5} />
 
-                <span>Lunar Observatory</span>
+                <span>{isRtl ? "المرصد القمري" : "Lunar Observatory"}</span>
               </div>
 
               <h1
@@ -439,7 +484,7 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
                   lg:text-9xl
                 "
               >
-                The Moon
+                {isRtl ? "القمر" : "The Moon"}
               </h1>
 
               <p
@@ -452,7 +497,9 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
                   md:text-2xl
                 "
               >
-                Earth&apos;s natural companion in motion.
+                {isRtl
+                  ? "رفيق الأرض الطبيعي في حركته الدائبة."
+                  : "Earth's natural companion in motion."}
               </p>
 
               <p
@@ -465,9 +512,7 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
                   md:text-lg
                 "
               >
-                Explore the Moon&apos;s current phase, illumination, position,
-                distance, visibility, and upcoming celestial events from your
-                location.
+                {dict.solarSystem.moonsPage.subtitle}
               </p>
 
               {/* Location */}
@@ -486,30 +531,47 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
                 <div className="flex items-center gap-2">
                   <MapPin size={15} className="text-indigo-300" />
 
-                  <span>
-                    {formatCoordinate(Number(latitude), "N", "S")}
+                  <span dir="ltr">
+                    {formatCoordinate(
+                      Number(latitude),
+                      isRtl ? "ش" : "N",
+                      isRtl ? "ج" : "S",
+                      locale,
+                    )}
                     {" · "}
-                    {formatCoordinate(Number(longitude), "E", "W")}
+                    {formatCoordinate(
+                      Number(longitude),
+                      isRtl ? "ق" : "E",
+                      isRtl ? "غ" : "W",
+                      locale,
+                    )}
                   </span>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <CalendarDays size={15} className="text-indigo-300" />
 
-                  <span>{moon.calendar_date}</span>
+                  <span>
+                    {formatI18nDate(moon.calendar_date, locale, {
+                      year: "numeric",
+                      month: "long",
+                      day: "numeric",
+                    })}
+                  </span>
                 </div>
               </div>
 
               {/* Main badges */}
 
               <div className="mt-9 flex flex-wrap gap-3">
-                <MoonBadge>{phase.name}</MoonBadge>
+                <MoonBadge>{localizedPhaseName}</MoonBadge>
 
                 <MoonBadge>
-                  {illuminationPercent.toFixed(1)}% illuminated
+                  {formatNumber(Number(illuminationPercent.toFixed(1)), locale)}%{" "}
+                  {isRtl ? "مضاء" : "illuminated"}
                 </MoonBadge>
 
-                <MoonBadge>{formatMoonAge(phase.age_days)}</MoonBadge>
+                <MoonBadge>{formatMoonAge(phase.age_days, locale)}</MoonBadge>
               </div>
 
               {/* Visibility */}
@@ -544,7 +606,13 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
                 />
 
                 <span className="text-foreground-secondary">
-                  {visibleNow ? "Above the horizon" : "Below the horizon"}
+                  {visibleNow
+                    ? isRtl
+                      ? "فوق الأفق"
+                      : "Above the horizon"
+                    : isRtl
+                      ? "تحت الأفق"
+                      : "Below the horizon"}
                 </span>
               </div>
             </div>
@@ -578,9 +646,13 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
       <section className="border-t border-white/6 py-24">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <SectionHeading
-            eyebrow="Lunar Overview"
-            title="The Moon right now"
-            description="A precise snapshot of the Moon's current physical and observational state."
+            eyebrow={isRtl ? "نظرةٌ عامة على القمر" : "Lunar Overview"}
+            title={isRtl ? "القمر في هذه اللحظة" : "The Moon right now"}
+            description={
+              isRtl
+                ? "لقطةٌ دقيقة للحالة الفيزيائية والرصدية الحالية للقمر."
+                : "A precise snapshot of the Moon's current physical and observational state."
+            }
           />
 
           <div
@@ -595,24 +667,28 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
               lg:grid-cols-4
             "
           >
-            <MoonStat icon={Moon} label="Phase" value={phase.name} />
+            <MoonStat
+              icon={Moon}
+              label={dict.solarSystem.moonsPage.phase}
+              value={localizedPhaseName}
+            />
 
             <MoonStat
               icon={Sparkles}
-              label="Illumination"
-              value={`${illuminationPercent.toFixed(1)}%`}
+              label={dict.solarSystem.moonsPage.illumination}
+              value={`${formatNumber(Number(illuminationPercent.toFixed(1)), locale)}%`}
             />
 
             <MoonStat
               icon={Clock3}
-              label="Moon Age"
-              value={formatMoonAge(phase.age_days)}
+              label={dict.solarSystem.moonsPage.age}
+              value={formatMoonAge(phase.age_days, locale)}
             />
 
             <MoonStat
               icon={Orbit}
-              label="Distance"
-              value={`${formatNumber(phase.distance_km)} km`}
+              label={dict.solarSystem.moonsPage.distance}
+              value={`${formatNumber(phase.distance_km, locale)} ${dict.solarSystem.moonsPage.kmUnit}`}
             />
           </div>
         </div>
@@ -625,9 +701,13 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
       <section className="border-t border-white/6 py-24">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <SectionHeading
-            eyebrow="Sky Position"
-            title="Where is the Moon?"
-            description="Its position in your local sky at the current observation time."
+            eyebrow={isRtl ? "الموقع في السماء" : "Sky Position"}
+            title={isRtl ? "أين يقع القمر الآن؟" : "Where is the Moon?"}
+            description={
+              isRtl
+                ? "موقعه في سمائك المحلية عند وقت الرصد الحالي."
+                : "Its position in your local sky at the current observation time."
+            }
           />
 
           <div
@@ -787,9 +867,11 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
                   text-foreground-muted
                 "
               >
-                <span>W</span>
+                <span>{isRtl ? "غ" : "W"}</span>
 
-                <span className="hidden sm:inline">West</span>
+                <span className="hidden sm:inline">
+                  {isRtl ? "الغرب" : "West"}
+                </span>
               </div>
 
               <div
@@ -804,7 +886,7 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
                   text-foreground-muted
                 "
               >
-                N · North
+                {isRtl ? "ش · الشمال" : "N · North"}
               </div>
 
               <div
@@ -821,9 +903,11 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
                   text-foreground-muted
                 "
               >
-                <span className="hidden sm:inline">East</span>
+                <span className="hidden sm:inline">
+                  {isRtl ? "الشرق" : "East"}
+                </span>
 
-                <span>E</span>
+                <span>{isRtl ? "ق" : "E"}</span>
               </div>
 
               {/* Zenith */}
@@ -840,7 +924,7 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
                   text-foreground-muted
                 "
               >
-                Zenith · 90°
+                {isRtl ? "السمت · 90°" : "Zenith · 90°"}
               </div>
 
               {/* ==================================================
@@ -875,7 +959,7 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
 
                 {/* Moon */}
 
-                <SkyMoon altitude={altitude} azimuth={azimuth} />
+                <SkyMoon altitude={altitude} azimuth={azimuth} locale={locale} />
               </div>
 
               {/* ==================================================
@@ -885,7 +969,7 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
               <div
                 className="
                   absolute
-                  left-6
+                  start-6
                   top-6
                   rounded-2xl
                   border
@@ -904,14 +988,14 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
                     text-foreground-muted
                   "
                 >
-                  Current position
+                  {isRtl ? "الموضع الحالي" : "Current position"}
                 </p>
 
                 <div className="mt-2 flex items-center gap-3">
                   <Navigation size={14} className="text-indigo-300" />
 
                   <span className="font-display text-lg">
-                    {formatDegrees(azimuth)}
+                    {formatDegrees(azimuth, locale)}
                   </span>
                 </div>
               </div>
@@ -921,7 +1005,7 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
               <div
                 className="
                   absolute
-                  right-6
+                  end-6
                   top-6
                   flex
                   items-center
@@ -951,7 +1035,13 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
                   `}
                 />
 
-                {visibleNow ? "Above horizon" : "Below horizon"}
+                {visibleNow
+                  ? isRtl
+                    ? "فوق الأفق"
+                    : "Above horizon"
+                  : isRtl
+                    ? "تحت الأفق"
+                    : "Below horizon"}
               </div>
             </div>
 
@@ -961,25 +1051,38 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
 
             <div className="grid sm:grid-cols-3">
               <MoonSkyStat
-                label="Altitude"
-                value={formatDegrees(altitude)}
+                label={isRtl ? "الارتفاع" : "Altitude"}
+                value={formatDegrees(altitude, locale)}
                 description={
-                  altitude > 0 ? "Above the horizon" : "Below the horizon"
+                  altitude > 0
+                    ? isRtl
+                      ? "فوق الأفق"
+                      : "Above the horizon"
+                    : isRtl
+                      ? "تحت الأفق"
+                      : "Below the horizon"
                 }
               />
 
               <MoonSkyStat
-                label="Azimuth"
-                value={formatDegrees(azimuth)}
-                description="Measured clockwise from north"
+                label={isRtl ? "السمت" : "Azimuth"}
+                value={formatDegrees(azimuth, locale)}
+                description={
+                  isRtl
+                    ? "مُقاسٌ باتجاه عقارب الساعة من الشمال"
+                    : "Measured clockwise from north"
+                }
               />
 
               <MoonSkyStat
-                label="Observer"
-                value={`${Number(latitude).toFixed(2)}°, ${Number(
-                  longitude,
-                ).toFixed(2)}°`}
-                description="Observation coordinates"
+                label={isRtl ? "موقع الراصد" : "Observer"}
+                value={`${formatNumber(Number(Number(latitude).toFixed(2)), locale)}°, ${formatNumber(
+                  Number(Number(longitude).toFixed(2)),
+                  locale,
+                )}°`}
+                description={
+                  isRtl ? "إحداثيات الرصد" : "Observation coordinates"
+                }
               />
             </div>
           </div>
@@ -993,24 +1096,32 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
       <section className="border-t border-white/6 py-24">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <SectionHeading
-            eyebrow="Daily Motion"
-            title="Moonrise & Moonset"
-            description="The Moon's next rising and setting times for the selected observation."
+            eyebrow={isRtl ? "الحركة اليومية" : "Daily Motion"}
+            title={
+              isRtl
+                ? "شروق القمر وغروبه"
+                : "Moonrise & Moonset"
+            }
+            description={
+              isRtl
+                ? "مواعيد شروق القمر وغروبه القادمة لموقع الرصد المحدّد."
+                : "The Moon's next rising and setting times for the selected observation."
+            }
           />
 
           <div className="grid gap-6 md:grid-cols-2">
             <EventCard
               icon={Sunrise}
-              label="Moonrise"
-              value={formatTime(moon.moonrise)}
-              date={formatDate(moon.moonrise)}
+              label={dict.solarSystem.moonsPage.moonrise}
+              value={formatTime(moon.moonrise, locale)}
+              date={formatDate(moon.moonrise, locale)}
             />
 
             <EventCard
               icon={Sunset}
-              label="Moonset"
-              value={formatTime(moon.moonset)}
-              date={formatDate(moon.moonset)}
+              label={dict.solarSystem.moonsPage.moonset}
+              value={formatTime(moon.moonset, locale)}
+              date={formatDate(moon.moonset, locale)}
             />
           </div>
         </div>
@@ -1024,9 +1135,13 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
         <section className="border-t border-white/6 py-24">
           <div className="mx-auto max-w-7xl px-6 lg:px-8">
             <SectionHeading
-              eyebrow="Celestial Coordinates"
-              title="The Moon in the Zodiac"
-              description="The Moon's apparent position along the tropical zodiac."
+              eyebrow={isRtl ? "الإحداثيات السماوية" : "Celestial Coordinates"}
+              title={isRtl ? "القمر في البروج السماوية" : "The Moon in the Zodiac"}
+              description={
+                isRtl
+                  ? "الموضع الظاهري للقمر على امتداد دائرة البروج."
+                  : "The Moon's apparent position along the tropical zodiac."
+              }
             />
 
             <div
@@ -1045,7 +1160,7 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
                 className="
                   pointer-events-none
                   absolute
-                  -right-25
+                  -end-25
                   -top-25
                   h-72
                   w-72
@@ -1068,15 +1183,18 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
               >
                 <div>
                   <p className="text-xs uppercase tracking-[0.25em] text-indigo-300">
-                    Current sign
+                    {isRtl ? "البرج الحالي" : "Current sign"}
                   </p>
 
                   <h3 className="mt-4 font-display text-5xl font-semibold">
-                    {zodiac.sign}
+                    {isRtl
+                      ? ZODIAC_SIGNS_AR[zodiac.sign] ?? zodiac.sign
+                      : zodiac.sign}
                   </h3>
 
                   <p className="mt-3 text-foreground-secondary">
-                    {zodiac.degree.toFixed(1)}° within the sign
+                    {formatNumber(Number(zodiac.degree.toFixed(1)), locale)}°{" "}
+                    {isRtl ? "ضمن البرج" : "within the sign"}
                   </p>
                 </div>
 
@@ -1091,11 +1209,13 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
                   "
                 >
                   <p className="text-xs uppercase tracking-[0.18em] text-foreground-muted">
-                    System
+                    {isRtl ? "النظام" : "System"}
                   </p>
 
                   <p className="mt-2 font-display text-xl capitalize">
-                    {zodiac.zodiac_type}
+                    {isRtl && zodiac.zodiac_type.toLowerCase() === "tropical"
+                      ? "الاستوائي المداري"
+                      : zodiac.zodiac_type}
                   </p>
                 </div>
               </div>
@@ -1112,37 +1232,40 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
         <section className="border-t border-white/6 py-24">
           <div className="mx-auto max-w-7xl px-6 lg:px-8">
             <SectionHeading
-              eyebrow="Lunar Tradition"
+              eyebrow={isRtl ? "التقليد القمري" : "Lunar Tradition"}
               title={traditionalMoon.name}
-              description="A traditional lunar naming system associated with the Moon's cycle."
+              description={
+                isRtl
+                  ? "تسميةٌ تقليدية تقترن بدورة البدر القمرية."
+                  : "A traditional lunar naming system associated with the Moon's cycle."
+              }
             />
 
             <div className="grid gap-5 md:grid-cols-3">
               <MoonInfoCard
                 icon={Moon}
-                label="Name"
+                label={isRtl ? "الاسم" : "Name"}
                 value={traditionalMoon.name}
+                tag={isRtl ? "بيانات القمر" : "Lunar data"}
               />
 
               <MoonInfoCard
                 icon={CalendarDays}
-                label="Naming System"
+                label={isRtl ? "نظام التسمية" : "Naming System"}
                 value={traditionalMoon.naming_system}
+                tag={isRtl ? "بيانات القمر" : "Lunar data"}
               />
 
               <MoonInfoCard
                 icon={Clock3}
-                label="Full Moon"
-                value={formatDate(traditionalMoon.applies_to_full_moon_at)}
+                label={dict.solarSystem.moonsPage.phases["Full Moon"]}
+                value={formatDate(traditionalMoon.applies_to_full_moon_at, locale)}
+                tag={isRtl ? "بيانات القمر" : "Lunar data"}
               />
             </div>
           </div>
         </section>
       )}
-
-      {/* ======================================================
-          UPCOMING PHASES
-      ====================================================== */}
 
       {/* UPCOMING PHASES */}
 
@@ -1150,9 +1273,15 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
         <section className="border-t border-white/6 py-24">
           <div className="mx-auto max-w-7xl px-6 lg:px-8">
             <SectionHeading
-              eyebrow="Lunar Cycle"
-              title="The Moon's next chapters"
-              description="Follow the next milestones in the lunar cycle, in chronological order."
+              eyebrow={isRtl ? "الدورة القمرية" : "Lunar Cycle"}
+              title={
+                isRtl ? "المراحل القادمة للقمر" : "The Moon's next chapters"
+              }
+              description={
+                isRtl
+                  ? "تتبّع المحطات القادمة في الدورة القمرية وفق الترتيب الزمني."
+                  : "Follow the next milestones in the lunar cycle, in chronological order."
+              }
             />
 
             <div className="relative mt-16">
@@ -1174,7 +1303,7 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
                       </div>
 
                       <span className="text-xs uppercase tracking-[0.2em] text-violet-300 md:hidden">
-                        Upcoming phase
+                        {isRtl ? "الطور القادم" : "Upcoming phase"}
                       </span>
                     </div>
 
@@ -1185,7 +1314,7 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
                       </p>
 
                       <h3 className="mt-4 text-lg font-medium text-white">
-                        {new Date(phase.date).toLocaleDateString("en-US", {
+                        {formatI18nDate(phase.date, locale, {
                           month: "short",
                           day: "numeric",
                           year: "numeric",
@@ -1215,14 +1344,27 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
         <section className="border-t border-white/6 py-24">
           <div className="mx-auto max-w-7xl px-6 lg:px-8">
             <SectionHeading
-              eyebrow="Notable Full Moons"
-              title="Special moments in the lunar cycle"
-              description="Explore the year's full moons, including supermoons, blue moons, and traditional lunar names."
+              eyebrow={isRtl ? "بدورٌ بارزة" : "Notable Full Moons"}
+              title={
+                isRtl
+                  ? "محطاتٌ مميّزة في الدورة القمرية"
+                  : "Special moments in the lunar cycle"
+              }
+              description={
+                isRtl
+                  ? "استكشف بدور العام، بما في ذلك البدر العملاق والبدر الأزرق والتسميات القمرية التقليدية."
+                  : "Explore the year's full moons, including supermoons, blue moons, and traditional lunar names."
+              }
             />
 
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {moonEvents.map((event) => (
-                <MoonEventCard key={event.id} event={event} />
+                <MoonEventCard
+                  key={event.id}
+                  event={event}
+                  locale={locale}
+                  isRtl={isRtl}
+                />
               ))}
             </div>
           </div>
@@ -1237,9 +1379,13 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
         <section className="border-t border-white/6 py-24">
           <div className="mx-auto max-w-7xl px-6 lg:px-8">
             <SectionHeading
-              eyebrow="Celestial Event"
-              title="Lunar Eclipse"
-              description="A check for lunar eclipse activity around the current observation."
+              eyebrow={isRtl ? "ظاهرةٌ فلكية" : "Celestial Event"}
+              title={isRtl ? "خسوف القمر" : "Lunar Eclipse"}
+              description={
+                isRtl
+                  ? "فحصُ نشاط خسوف القمر حول تاريخ الرصد الحالي."
+                  : "A check for lunar eclipse activity around the current observation."
+              }
             />
 
             <div
@@ -1287,13 +1433,17 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
 
                   <div>
                     <p className="text-xs uppercase tracking-[0.2em] text-foreground-muted">
-                      Eclipse status
+                      {isRtl ? "حالة الخسوف" : "Eclipse status"}
                     </p>
 
                     <h3 className="mt-2 font-display text-2xl">
                       {eclipse.is_eclipse
-                        ? "Lunar eclipse"
-                        : "No eclipse today"}
+                        ? isRtl
+                          ? "خسوفٌ قمري"
+                          : "Lunar eclipse"
+                        : isRtl
+                          ? "لا يوجد خسوفٌ اليوم"
+                          : "No eclipse today"}
                     </h3>
                   </div>
                 </div>
@@ -1311,10 +1461,16 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
                   "
                 >
                   {eclipse.is_blood_moon
-                    ? "Total eclipse · Blood Moon"
+                    ? isRtl
+                      ? "خسوفٌ كلي · قمرٌ دموي"
+                      : "Total eclipse · Blood Moon"
                     : eclipse.is_eclipse
-                      ? "Lunar eclipse"
-                      : "No active eclipse"}
+                      ? isRtl
+                        ? "خسوفٌ قمري"
+                        : "Lunar eclipse"
+                      : isRtl
+                        ? "لا يوجد خسوفٌ نشط"
+                        : "No active eclipse"}
                 </div>
               </div>
             </div>
@@ -1347,10 +1503,14 @@ export default function MoonClient({ initialParams }: MoonClientProps) {
             "
           >
             <div>
-              <p className="font-display text-lg">Lunar Observatory</p>
+              <p className="font-display text-lg">
+                {isRtl ? "المرصد القمري" : "Lunar Observatory"}
+              </p>
 
               <p className="mt-2 text-sm text-foreground-muted">
-                Astronomical calculations for the selected location and time.
+                {isRtl
+                  ? "حساباتٌ فلكية مخصّصة للموقع والوقت المختارَين."
+                  : "Astronomical calculations for the selected location and time."}
               </p>
             </div>
 
@@ -1624,7 +1784,15 @@ function getMoonPhaseStyle(illumination: number, isWaxing: boolean): string {
    SKY MOON
 ============================================================ */
 
-function SkyMoon({ altitude, azimuth }: { altitude: number; azimuth: number }) {
+function SkyMoon({
+  altitude,
+  azimuth,
+  locale,
+}: {
+  altitude: number;
+  azimuth: number;
+  locale: Locale;
+}) {
   /*
    * Convert azimuth into a visual horizontal position.
    *
@@ -1770,7 +1938,7 @@ function SkyMoon({ altitude, azimuth }: { altitude: number; azimuth: number }) {
           backdrop-blur-xl
         "
       >
-        {formatDegrees(altitude)}
+        {formatDegrees(altitude, locale)}
       </div>
     </div>
   );
@@ -1957,11 +2125,13 @@ function MoonInfoCard({
   label,
   value,
   description,
+  tag = "Lunar data",
 }: {
   icon: LucideIcon;
   label: string;
   value: string;
   description?: string;
+  tag?: string;
 }) {
   return (
     <div
@@ -2003,7 +2173,7 @@ function MoonInfoCard({
         </div>
 
         <span className="text-[10px] uppercase tracking-[0.18em] text-foreground-muted">
-          Lunar data
+          {tag}
         </span>
       </div>
 
@@ -2148,22 +2318,42 @@ function MoonBadge({ children }: { children: React.ReactNode }) {
    MOON EVENT CARD
 ============================================================ */
 
-function MoonEventCard({ event }: { event: MoonEvent }) {
+function MoonEventCard({
+  event,
+  locale,
+  isRtl,
+}: {
+  event: MoonEvent;
+  locale: Locale;
+  isRtl: boolean;
+}) {
   const isSupermoon = event.type === "supermoon";
 
   const isBlueMoon = event.type === "blue_moon";
 
   const eventLabel = isSupermoon
-    ? "Supermoon"
+    ? isRtl
+      ? "البدر العملاق"
+      : "Supermoon"
     : isBlueMoon
-      ? "Blue Moon"
-      : "Full Moon";
+      ? isRtl
+        ? "البدر الأزرق"
+        : "Blue Moon"
+      : isRtl
+        ? "البدر المكتمل"
+        : "Full Moon";
 
   const eventDescription = isSupermoon
-    ? "A full moon occurring relatively close to Earth."
+    ? isRtl
+      ? "بدرٌ مكتمل يحدث والقمر في نقطةٍ قريبة نسبياً من الأرض."
+      : "A full moon occurring relatively close to Earth."
     : isBlueMoon
-      ? "The second full moon occurring within the same calendar month."
-      : "A full moon in the lunar cycle.";
+      ? isRtl
+        ? "البدر المكتمل الثاني الذي يقع ضمن الشهر الميلادي نفسه."
+        : "The second full moon occurring within the same calendar month."
+      : isRtl
+        ? "بدرٌ مكتمل في الدورة القمرية."
+        : "A full moon in the lunar cycle.";
 
   return (
     <article
@@ -2260,7 +2450,13 @@ function MoonEventCard({ event }: { event: MoonEvent }) {
               text-foreground-muted
             "
           >
-            {event.traditional_moon ? "Traditional name" : "Lunar event"}
+            {event.traditional_moon
+              ? isRtl
+                ? "التسمية التقليدية"
+                : "Traditional name"
+              : isRtl
+                ? "حدثٌ قمري"
+                : "Lunar event"}
           </p>
 
           <h3
@@ -2301,11 +2497,11 @@ function MoonEventCard({ event }: { event: MoonEvent }) {
                 text-foreground-muted
               "
             >
-              Full Moon
+              {isRtl ? "البدر" : "Full Moon"}
             </p>
 
             <p className="mt-2 text-sm text-foreground-secondary">
-              {formatDate(event.date)}
+              {formatDate(event.date, locale)}
             </p>
           </div>
 
@@ -2318,11 +2514,11 @@ function MoonEventCard({ event }: { event: MoonEvent }) {
                 text-foreground-muted
               "
             >
-              Distance
+              {isRtl ? "المسافة" : "Distance"}
             </p>
 
             <p className="mt-2 text-sm text-foreground-secondary">
-              {formatNumber(event.distance_km)} km
+              {formatNumber(event.distance_km, locale)} {isRtl ? "كم" : "km"}
             </p>
           </div>
         </div>

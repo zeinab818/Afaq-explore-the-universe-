@@ -148,6 +148,7 @@
 
   --font-sans: var(--font-inter);
   --font-display: var(--font-space-grotesk);
+  --font-arabic: var(--font-cairo);
 
   /* Radius */
 
@@ -199,6 +200,37 @@ h6 {
 button,
 a {
   font-family: var(--font-inter), sans-serif;
+}
+
+/* =========================================================
+   RTL & ARABIC TYPOGRAPHY
+   ========================================================= */
+
+html[dir="rtl"] {
+  --font-sans: var(--font-cairo), var(--font-inter), sans-serif;
+  --font-display: var(--font-cairo), var(--font-space-grotesk), sans-serif;
+}
+
+html[dir="rtl"] body,
+html[dir="rtl"] h1,
+html[dir="rtl"] h2,
+html[dir="rtl"] h3,
+html[dir="rtl"] h4,
+html[dir="rtl"] h5,
+html[dir="rtl"] h6,
+html[dir="rtl"] button,
+html[dir="rtl"] a,
+html[dir="rtl"] input,
+html[dir="rtl"] textarea {
+  font-family: var(--font-cairo), var(--font-inter), sans-serif;
+}
+
+html[dir="rtl"] [class*="tracking-"] {
+  letter-spacing: 0 !important;
+}
+
+html[dir="rtl"] .apod-frame-caption {
+  letter-spacing: 0 !important;
 }
 
 button {
