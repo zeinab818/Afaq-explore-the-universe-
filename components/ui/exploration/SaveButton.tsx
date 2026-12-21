@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -11,6 +10,7 @@ import {
   toggleSaved,
   subscribeToSavedItems,
 } from "@/lib/exploration/storage";
+import { useLanguage } from "@/lib/i18n/context";
 
 interface SaveButtonProps {
   item: SavedItem;
@@ -21,6 +21,7 @@ export default function SaveButton({
   item,
   className = "",
 }: SaveButtonProps) {
+  const { dict } = useLanguage();
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
@@ -42,7 +43,11 @@ export default function SaveButton({
     <button
       type="button"
       onClick={handleToggle}
-      aria-label={saved ? "Remove from favorites" : "Save to favorites"}
+      aria-label={
+        saved
+          ? dict.common.removeFromExploration
+          : dict.common.saveToExploration
+      }
       aria-pressed={saved}
       className={`
         inline-flex items-center justify-center gap-2
@@ -56,13 +61,9 @@ export default function SaveButton({
         ${className}
       `}
     >
-      {saved ? (
-        <BookmarkCheck size={18} />
-      ) : (
-        <Bookmark size={18} />
-      )}
+      {saved ? <BookmarkCheck size={18} /> : <Bookmark size={18} />}
 
-      <span>{saved ? "Saved" : "Save"}</span>
+      <span>{saved ? dict.common.saved : dict.common.save}</span>
     </button>
   );
 }

@@ -1,29 +1,19 @@
-
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import {
-  Sunrise,
-  Sunset,
-  Sun,
-  Moon,
-  Clock3,
-} from "lucide-react";
+import { Sunrise, Sunset, Sun, Moon, Clock3 } from "lucide-react";
 
 import type { SolarTimes } from "@/types/sunI";
+import { useLanguage } from "@/lib/i18n/context";
+import { LOCALE_META, type Locale } from "@/lib/i18n/config";
 
 interface SolarStatusProps {
   solarTimes: SolarTimes;
   timezone: string;
 }
 
-type SolarPhase =
-  | "night"
-  | "dawn"
-  | "day"
-  | "golden-hour"
-  | "dusk";
+type SolarPhase = "night" | "dawn" | "day" | "golden-hour" | "dusk";
 
 interface SolarEvent {
   name: string;
@@ -36,9 +26,7 @@ const GOLDEN_HOUR_MS = 60 * 60 * 1000;
 
 function toTimestamp(value?: string | null): number | null {
   if (!value) return null;
-
   const timestamp = new Date(value).getTime();
-
   return Number.isFinite(timestamp) ? timestamp : null;
 }
 
@@ -55,16 +43,17 @@ function formatCountdown(ms: number) {
   ].join(":");
 }
 
-function formatTime(timestamp: number, timezone: string) {
+function formatZonedTime(timestamp: number, timezone: string, locale: Locale) {
+  const intl = LOCALE_META[locale].intlLocale;
   try {
-    return new Intl.DateTimeFormat("en-US", {
+    return new Intl.DateTimeFormat(intl, {
       timeZone: timezone,
       hour: "2-digit",
       minute: "2-digit",
       hour12: true,
     }).format(new Date(timestamp));
   } catch {
-    return new Intl.DateTimeFormat("en-US", {
+    return new Intl.DateTimeFormat(intl, {
       hour: "2-digit",
       minute: "2-digit",
       hour12: true,
@@ -81,91 +70,74 @@ function getPhase(
   const dawn = toTimestamp(solarTimes.dawn);
   const dusk = toTimestamp(solarTimes.dusk);
 
-  if (sunrise === null || sunset === null) {
-    return "night";
-  }
-
-  if (dawn !== null && now >= dawn && now < sunrise) {
-    return "dawn";
-  }
-
-  if (now < sunrise) {
-    return "night";
-  }
-
-  if (now >= sunrise && now < sunrise + GOLDEN_HOUR_MS) {
-    return "golden-hour";
-  }
-
-  if (now < sunset - GOLDEN_HOUR_MS) {
-    return "day";
-  }
-
-  if (now < sunset) {
-    return "golden-hour";
-  }
-
-  if (dusk !== null && now < dusk) {
-    return "dusk";
-  }
-
+  if (sunrise === null || sunset === null) return "night";
+  if (dawn !== null && now >= dawn && now < sunrise) return "dawn";
+  if (now < sunrise) return "night";
+  if (now >= sunrise && now < sunrise + GOLDEN_HOUR_MS) return "golden-hour";
+  if (now < sunset - GOLDEN_HOUR_MS) return "day";
+  if (now < sunset) return "golden-hour";
+  if (dusk !== null && now < dusk) return "dusk";
   return "night";
 }
-
-const phaseDetails: Record<
-  SolarPhase,
-  { label: string; description: string; icon: ReactNode }
-> = {
-  night: {
-    label: "Night",
-    description: "The Sun is below the horizon.",
-    icon: <Moon className="size-5" />,
-  },
-  dawn: {
-    label: "Dawn",
-    description: "Sunrise is approaching.",
-    icon: <Sunrise className="size-5" />,
-  },
-  day: {
-    label: "Daylight",
-    description: "The Sun is above the horizon.",
-    icon: <Sun className="size-5" />,
-  },
-  "golden-hour": {
-    label: "Golden Hour",
-    description: "Soft sunlight near the horizon.",
-    icon: <Sun className="size-5" />,
-  },
-  dusk: {
-    label: "Dusk",
-    description: "Daylight is fading.",
-    icon: <Sunset className="size-5" />,
-  },
-};
 
 export default function SolarStatus({
   solarTimes,
   timezone,
 }: SolarStatusProps) {
+  const { locale, isRtl } = useLanguage();
   const [now, setNow] = useState<number | null>(null);
 
   useEffect(() => {
     const updateTime = () => setNow(Date.now());
-
     updateTime();
-
     const interval = window.setInterval(updateTime, 1000);
-
     return () => window.clearInterval(interval);
   }, []);
+
+  const phaseDetails: Record<
+    SolarPhase,
+    { label: string; description: string; icon: ReactNode }
+  > = {
+    night: {
+      label: isRtl ? "ليل" : "Night",
+      description: isRtl
+        ? "الشمس تحت الأفق حالياً."
+        : "The Sun is below the horizon.",
+      icon: <Moon className="size-5" />,
+    },
+    dawn: {
+      label: isRtl ? "فجر" : "Dawn",
+      description: isRtl
+        ? "شروق الشمس يقترب."
+        : "Sunrise is approaching.",
+      icon: <Sunrise className="size-5" />,
+    },
+    day: {
+      label: isRtl ? "نهار" : "Daylight",
+      description: isRtl
+        ? "الشمس فوق الأفق."
+        : "The Sun is above the horizon.",
+      icon: <Sun className="size-5" />,
+    },
+    "golden-hour": {
+      label: isRtl ? "الساعة الذهبية" : "Golden Hour",
+      description: isRtl
+        ? "ضوءُ شمسٍ دافئ قريب من الأفق."
+        : "Soft sunlight near the horizon.",
+      icon: <Sun className="size-5" />,
+    },
+    dusk: {
+      label: isRtl ? "غسق" : "Dusk",
+      description: isRtl ? "ضوء النهار يتلاشى." : "Daylight is fading.",
+      icon: <Sunset className="size-5" />,
+    },
+  };
 
   const sunrise = toTimestamp(solarTimes.sunrise);
   const sunset = toTimestamp(solarTimes.sunset);
   const solarNoon = toTimestamp(solarTimes.solarNoon);
 
-  const phase =
-    now !== null ? getPhase(now, solarTimes) : "night";
-
+  const phase = now !== null ? getPhase(now, solarTimes) : "night";
   const phaseData = phaseDetails[phase];
 
   const events = useMemo<SolarEvent[]>(() => {
@@ -177,7 +149,7 @@ export default function SolarStatus({
 
     if (sunriseTime !== null) {
       items.push({
-        name: "Sunrise",
+        name: isRtl ? "الشروق" : "Sunrise",
         time: sunriseTime,
         icon: <Sunrise className="size-4" />,
       });
@@ -185,7 +157,7 @@ export default function SolarStatus({
 
     if (noonTime !== null) {
       items.push({
-        name: "Solar Noon",
+        name: isRtl ? "الزوال الشمسي (الظهر)" : "Solar Noon",
         time: noonTime,
         icon: <Sun className="size-4" />,
       });
@@ -193,27 +165,22 @@ export default function SolarStatus({
 
     if (sunsetTime !== null) {
       items.push({
-        name: "Sunset",
+        name: isRtl ? "الغروب" : "Sunset",
         time: sunsetTime,
         icon: <Sunset className="size-4" />,
       });
     }
 
     return items.sort((a, b) => a.time - b.time);
-  }, [solarTimes]);
+  }, [solarTimes, isRtl]);
 
   const nextEvent = useMemo(() => {
     if (now === null || events.length === 0) return null;
 
     const upcoming = events.find((event) => event.time > now);
-
     if (upcoming) return upcoming;
 
-    // The available events belong to the requested solar date.
-    // If today's events have passed, estimate the next occurrence
-    // using the same event's time on the following day.
     const firstEvent = events[0];
-
     return {
       ...firstEvent,
       time: firstEvent.time + DAY_MS,
@@ -221,10 +188,7 @@ export default function SolarStatus({
   }, [events, now]);
 
   const progress = useMemo(() => {
-    if (now === null || sunrise === null || sunset === null) {
-      return 0;
-    }
-
+    if (now === null || sunrise === null || sunset === null) return 0;
     if (sunset <= sunrise) return 0;
 
     return Math.min(
@@ -240,7 +204,7 @@ export default function SolarStatus({
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
           <div>
             <p className="mb-3 text-xs uppercase tracking-[0.25em] text-white/40">
-              Solar Status
+              {isRtl ? "الحالة الشمسية" : "Solar Status"}
             </p>
 
             <div className="flex items-center gap-3">
@@ -250,30 +214,34 @@ export default function SolarStatus({
 
               <div>
                 <h3 className="text-xl font-semibold text-white">
-                  {now === null ? "Calculating..." : phaseData.label}
+                  {now === null
+                    ? isRtl
+                      ? "جارٍ الحساب..."
+                      : "Calculating..."
+                    : phaseData.label}
                 </h3>
 
                 <p className="mt-1 text-sm text-white/50">
                   {now === null
-                    ? "Preparing solar information."
+                    ? isRtl
+                      ? "جارٍ إعداد البيانات الشمسية."
+                      : "Preparing solar information."
                     : phaseData.description}
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="sm:text-right">
+          <div className="sm:text-end">
             <p className="text-xs uppercase tracking-wider text-white/30">
-              Local Time
+              {isRtl ? "التوقيت المحلي" : "Local Time"}
             </p>
 
-            <p className="mt-1 font-mono text-lg tabular-nums text-white">
-              {now === null ? "--:-- --" : formatTime(now, timezone)}
+            <p dir="ltr" className="mt-1 font-mono text-lg tabular-nums text-white">
+              {now === null ? "--:-- --" : formatZonedTime(now, timezone, locale)}
             </p>
 
-            <p className="mt-1 text-xs text-white/30">
-              {timezone}
-            </p>
+            <p className="mt-1 text-xs text-white/30">{timezone}</p>
           </div>
         </div>
 
@@ -283,7 +251,7 @@ export default function SolarStatus({
             <Clock3 className="size-4" />
 
             <span className="text-xs uppercase tracking-[0.2em]">
-              Next Solar Event
+              {isRtl ? "الحدث الشمسي القادم" : "Next Solar Event"}
             </span>
           </div>
 
@@ -293,7 +261,7 @@ export default function SolarStatus({
                 <div className="flex items-center gap-2 text-primary">
                   {nextEvent.icon}
                   <span className="text-xs text-white/40">
-                    Upcoming
+                    {isRtl ? "القادم" : "Upcoming"}
                   </span>
                 </div>
 
@@ -302,20 +270,25 @@ export default function SolarStatus({
                 </p>
 
                 <p className="mt-1 text-sm text-white/40">
-                  {formatTime(nextEvent.time, timezone)}
+                  {formatZonedTime(nextEvent.time, timezone, locale)}
                 </p>
               </div>
 
-              <div className="font-mono text-2xl tracking-tight text-primary tabular-nums sm:text-right">
+              <div
+                dir="ltr"
+                className="font-mono text-2xl tracking-tight text-primary tabular-nums sm:text-end"
+              >
                 {formatCountdown(nextEvent.time - now)}
                 <p className="mt-1 text-xs font-normal tracking-normal text-white/30">
-                  HH : MM : SS
+                  {isRtl ? "ساعة : دقيقة : ثانية" : "HH : MM : SS"}
                 </p>
               </div>
             </div>
           ) : (
             <p className="mt-4 text-sm text-white/50">
-              Solar event times are unavailable for this date.
+              {isRtl
+                ? "مواعيد الأحداث الشمسية غير متاحة لهذا التاريخ."
+                : "Solar event times are unavailable for this date."}
             </p>
           )}
         </div>
@@ -324,28 +297,28 @@ export default function SolarStatus({
         <div>
           <div className="mb-4 flex items-center justify-between gap-3 text-xs text-white/40">
             <span>
-              Sunrise
-              <span className="mt-1 block font-mono text-white/70">
+              {isRtl ? "الشروق" : "Sunrise"}
+              <span dir="ltr" className="mt-1 block font-mono text-white/70">
                 {sunrise !== null
-                  ? formatTime(sunrise, timezone)
+                  ? formatZonedTime(sunrise, timezone, locale)
                   : "--:--"}
               </span>
             </span>
 
             {solarNoon !== null && (
               <span className="text-center">
-                Solar Noon
-                <span className="mt-1 block font-mono text-white/70">
-                  {formatTime(solarNoon, timezone)}
+                {isRtl ? "الزوال الشمسي" : "Solar Noon"}
+                <span dir="ltr" className="mt-1 block font-mono text-white/70">
+                  {formatZonedTime(solarNoon, timezone, locale)}
                 </span>
               </span>
             )}
 
-            <span className="text-right">
-              Sunset
-              <span className="mt-1 block font-mono text-white/70">
+            <span className="text-end">
+              {isRtl ? "الغروب" : "Sunset"}
+              <span dir="ltr" className="mt-1 block font-mono text-white/70">
                 {sunset !== null
-                  ? formatTime(sunset, timezone)
+                  ? formatZonedTime(sunset, timezone, locale)
                   : "--:--"}
               </span>
             </span>
@@ -354,17 +327,17 @@ export default function SolarStatus({
           <div
             className="relative h-1.5 rounded-full bg-white/10"
             role="progressbar"
-            aria-label="Daylight progress"
+            aria-label={isRtl ? "تقدم النهار" : "Daylight progress"}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(progress)}
           >
             <div
-              className="absolute inset-y-0 left-0 rounded-full bg-primary/60 transition-[width] duration-1000"
+              className="absolute inset-y-0 start-0 rounded-full bg-primary/60 transition-[width] duration-1000"
               style={{ width: `${progress}%` }}
             />
 
-            <div className="absolute left-0 top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/20 bg-white" />
+            <div className="absolute start-0 top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/20 bg-white" />
 
             {solarNoon !== null &&
               sunrise !== null &&
@@ -380,19 +353,25 @@ export default function SolarStatus({
                 />
               )}
 
-            <div className="absolute right-0 top-1/2 size-3 translate-x-1/2 -translate-y-1/2 rounded-full border border-white/20 bg-white" />
+            <div className="absolute end-0 top-1/2 size-3 translate-x-1/2 -translate-y-1/2 rounded-full border border-white/20 bg-white" />
           </div>
 
-          <p className="mt-3 text-right text-xs text-white/30">
+          <p className="mt-3 text-end text-xs text-white/30">
             {sunrise !== null &&
             sunset !== null &&
             now !== null &&
             now >= sunrise &&
             now <= sunset
-              ? `${Math.round(progress)}% of daylight elapsed`
+              ? isRtl
+                ? `انقضى ${Math.round(progress)}% من ضوء النهار`
+                : `${Math.round(progress)}% of daylight elapsed`
               : now !== null && sunrise !== null && now < sunrise
-                ? "Before sunrise"
-                : "After sunset"}
+                ? isRtl
+                  ? "قبل الشروق"
+                  : "Before sunrise"
+                : isRtl
+                  ? "بعد الغروب"
+                  : "After sunset"}
           </p>
         </div>
       </div>

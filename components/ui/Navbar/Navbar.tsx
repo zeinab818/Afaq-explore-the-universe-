@@ -16,10 +16,7 @@ import { createPortal } from "react-dom";
 import logoImage from "../../../assets/images/logo/logo.png";
 import { useSidebar } from "../sidebar";
 import { useLanguage } from "@/lib/i18n/context";
-import {
-  getLocalizedDiscoveries,
-  getLocalizedPlanets,
-} from "@/lib/i18n/data";
+import { getLocalizedDiscoveries, getLocalizedPlanets } from "@/lib/i18n/data";
 import LanguageSwitcher from "./LanguageSwitcher";
 
 export default function Navbar() {
@@ -141,7 +138,9 @@ export default function Navbar() {
               {/* PLANETS */}
 
               <NavigationMenuItem>
-                <NavigationMenuTrigger>{dict.nav.planets}</NavigationMenuTrigger>
+                <NavigationMenuTrigger>
+                  {dict.nav.planets}
+                </NavigationMenuTrigger>
 
                 <NavigationMenuContent>
                   <div
@@ -235,7 +234,9 @@ export default function Navbar() {
               {/* DISCOVER */}
 
               <NavigationMenuItem>
-                <NavigationMenuTrigger>{dict.nav.discover}</NavigationMenuTrigger>
+                <NavigationMenuTrigger>
+                  {dict.nav.discover}
+                </NavigationMenuTrigger>
 
                 <NavigationMenuContent>
                   <div
@@ -352,8 +353,6 @@ export default function Navbar() {
 
           {/* GLOBE LANGUAGE SWITCHER */}
 
-          <LanguageSwitcher />
-
           {/* EXPLORE */}
 
           <Link
@@ -375,12 +374,13 @@ export default function Navbar() {
           >
             {dict.nav.explore} {directionalArrow}
           </Link>
+          <LanguageSwitcher />
         </div>
 
         {/* ================= MOBILE ACTIONS ================= */}
 
         <div className="flex items-center gap-2 lg:hidden">
-          <LanguageSwitcher />
+    
 
           <button
             type="button"
@@ -720,10 +720,21 @@ export default function Navbar() {
                 >
                   {dict.nav.explore} {directionalArrow}
                 </Link>
+                {/* ================= LANGUAGE SWITCHER ================= */}
+
+                <div className="border-t border-white/10 pt-3">
+                  <div className="flex items-center justify-between rounded-xl px-4 py-3">
+                    <span className="text-sm text-foreground">
+                      {dict.nav.selectLanguage || "Language"}
+                    </span>
+
+                    <LanguageSwitcher />
+                  </div>
+                </div>
               </div>
             </div>
           </div>,
-          document.body
+          document.body,
         )}
     </nav>
   );

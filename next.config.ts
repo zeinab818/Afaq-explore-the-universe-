@@ -1,3 +1,4 @@
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
@@ -13,6 +14,11 @@ const nextConfig = {
       {
         protocol: "https",
         hostname: "www.nasa.gov",
+        pathname: "/wp-content/uploads/**",
+      },
+      {
+        protocol: "https",
+        hostname: "spaceflightnow.com",
         pathname: "/wp-content/uploads/**",
       },
     ],

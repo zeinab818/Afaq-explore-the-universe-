@@ -16,6 +16,8 @@ import SunImages from "@/data/SunImages";
 import SolarStatus from "@/components/ui/sun/SolarStatus";
 import SunState from "@/components/ui/sun/SunState";
 import SunStat from "@/components/ui/SunStat/SunStat";
+import { useLanguage } from "@/lib/i18n/context";
+import { formatNumber } from "@/lib/i18n/format";
 
 interface Coordinates {
   latitude: number;
@@ -36,6 +38,7 @@ const CAIRO: Coordinates = {
 const DEFAULT_TIMEZONE = "Africa/Cairo";
 
 export default function SunPage() {
+  const { locale, dict, isRtl } = useLanguage();
   const [coordinates, setCoordinates] =
     useState<Coordinates | null>(null);
 
@@ -247,7 +250,9 @@ if (detectingLocation) {
       type="location"
       message={
         locationError ??
-        "Allow location access to calculate the Sun's position in your sky, or continue with Cairo."
+        (isRtl
+          ? "اسمح بالوصول إلى موقعك لحساب موضع الشمس في سمائك، أو تابع بتوقيت القاهرة."
+          : "Allow location access to calculate the Sun's position in your sky, or continue with Cairo.")
       }
       onRequestLocation={handleRequestLocation}
       onUseDefaultLocation={handleUseDefaultLocation}
@@ -266,7 +271,10 @@ if (detectingLocation) {
     return (
       <SunState
         type="error"
-        message={error ?? "Solar data is unavailable."}
+        message={
+          error ??
+          (isRtl ? "بيانات الشمس غير متاحة حالياً." : "Solar data is unavailable.")
+        }
         onRetry={handleRetry}
       />
     );
@@ -390,7 +398,7 @@ if (detectingLocation) {
                   text-yellow-400
                 "
               >
-                Solar Observatory
+                {isRtl ? "المرصد الشمسي" : "Solar Observatory"}
               </p>
 
               <h1
@@ -402,7 +410,7 @@ if (detectingLocation) {
                   md:text-8xl
                 "
               >
-                The Sun
+                {dict.solarSystem.sunPage.title}
               </h1>
 
               <p
@@ -413,7 +421,7 @@ if (detectingLocation) {
                   text-yellow-300
                 "
               >
-                Observe our star
+                {isRtl ? "راقب نجمنا المركزي" : "Observe our star"}
               </p>
 
               <p
@@ -425,9 +433,9 @@ if (detectingLocation) {
                   text-foreground-secondary
                 "
               >
-                Explore the current position of the Sun in the sky,
-                its direction, altitude, and daylight conditions
-                from your selected location.
+                {isRtl
+                  ? "استكشف الموضع اللحظي للشمس في السماء واتجاهها وارتفاعها وحالة النهار في موقعك المختار."
+                  : "Explore the current position of the Sun in the sky, its direction, altitude, and daylight conditions from your selected location."}
               </p>
 
               {/* Location Information */}
@@ -442,22 +450,22 @@ if (detectingLocation) {
               >
 
                 <p>
-                  Coordinates:{" "}
-                  <span className="text-foreground">
-                    {coordinates.latitude},{" "}
-                    {coordinates.longitude}
+                  {isRtl ? "الإحداثيات:" : "Coordinates:"}{" "}
+                  <span dir="ltr" className="text-foreground">
+                    {formatNumber(coordinates.latitude, locale, { maximumFractionDigits: 4 })},{" "}
+                    {formatNumber(coordinates.longitude, locale, { maximumFractionDigits: 4 })}
                   </span>
                 </p>
 
                 <p>
-                  Local Time:{" "}
-                  <span className="text-foreground">
+                  {isRtl ? "التوقيت المحلي:" : "Local Time:"}{" "}
+                  <span dir="ltr" className="text-foreground">
                     {date} · {time}
                   </span>
                 </p>
 
                 <p>
-                  Timezone:{" "}
+                  {isRtl ? "المنطقة الزمنية:" : "Timezone:"}{" "}
                   <span className="text-foreground">
                     {timezone}
                   </span>
@@ -845,8 +853,12 @@ if (detectingLocation) {
               "
             >
               {sun.isDaylight
-                ? "Above the horizon"
-                : "Below the horizon"}
+                ? isRtl
+                  ? "فوق الأفق"
+                  : "Above the horizon"
+                : isRtl
+                  ? "تحت الأفق"
+                  : "Below the horizon"}
             </div>
 
           </div>
@@ -920,7 +932,7 @@ if (detectingLocation) {
                 text-yellow-400
               "
             >
-              Solar Gallery
+              {dict.solarSystem.sunPage.galleryTitle}
             </p>
 
             <h2
@@ -932,7 +944,7 @@ if (detectingLocation) {
                 md:text-4xl
               "
             >
-              The Sun, observed
+              {isRtl ? "الشمسُ تحت الرصد" : "The Sun, observed"}
             </h2>
 
             <p
@@ -943,8 +955,9 @@ if (detectingLocation) {
                 text-foreground-secondary
               "
             >
-              A glimpse into the surface, atmosphere, and
-              ever-changing appearance of our closest star.
+              {isRtl
+                ? "إطلالةٌ على سطح أقرب النجوم إلينا وغلافه الجوي ومظهره المتبدّل باستمرار."
+                : "A glimpse into the surface, atmosphere, and ever-changing appearance of our closest star."}
             </p>
 
           </div>
@@ -955,6 +968,7 @@ if (detectingLocation) {
           ================================================= */}
 
           <Carousel
+            dir="ltr"
             opts={{
               align: "start",
               loop: true,
@@ -1126,7 +1140,7 @@ if (detectingLocation) {
                 text-yellow-400
               "
             >
-              Sun Position
+              {isRtl ? "موضع الشمس" : "Sun Position"}
             </p>
 
             <h2
@@ -1138,7 +1152,7 @@ if (detectingLocation) {
                 md:text-4xl
               "
             >
-              Where is the Sun?
+              {isRtl ? "أين تقع الشمس الآن؟" : "Where is the Sun?"}
             </h2>
 
             <p
@@ -1149,8 +1163,9 @@ if (detectingLocation) {
                 text-foreground-secondary
               "
             >
-              The Sun&apos;s apparent position depends on the
-              selected location and local time.
+              {isRtl
+                ? "يتغيّر الموضع الظاهري للشمس تبعاً للموقع الجغرافي المختار والتوقيت المحلي."
+                : "The Sun's apparent position depends on the selected location and local time."}
             </p>
 
           </div>
@@ -1173,18 +1188,18 @@ if (detectingLocation) {
           >
 
             <SunStat
-              label="Altitude"
-              value={`${sun.altitudeDegrees.toFixed(2)}°`}
+              label={isRtl ? "الارتفاع" : "Altitude"}
+              value={`${formatNumber(Number(sun.altitudeDegrees.toFixed(2)), locale)}°`}
             />
 
             <SunStat
-              label="Azimuth"
-              value={`${sun.azimuthDegrees.toFixed(2)}°`}
+              label={isRtl ? "السمت" : "Azimuth"}
+              value={`${formatNumber(Number(sun.azimuthDegrees.toFixed(2)), locale)}°`}
             />
 
             <SunStat
-              label="Daylight"
-              value={sun.isDaylight ? "Yes" : "No"}
+              label={isRtl ? "النهار" : "Daylight"}
+              value={sun.isDaylight ? dict.common.yes : dict.common.no}
             />
 
           </div>
@@ -1211,16 +1226,17 @@ SKY POSITION
 <div className="mb-12">
 
   <p className="text-sm uppercase tracking-[0.3em] text-yellow-400">
-    Sky Position
+    {isRtl ? "الموقع في السماء" : "Sky Position"}
   </p>
 
   <h2 className="mt-3 font-display text-3xl font-semibold md:text-4xl">
-    Where is the Sun?
+    {isRtl ? "أين تقع الشمس؟" : "Where is the Sun?"}
   </h2>
 
   <p className="mt-6 max-w-2xl leading-8 text-foreground-secondary">
-    The Sun&apos;s position in the sky is determined by its
-    altitude and azimuth relative to the selected location.
+    {isRtl
+      ? "يتحدد موضع الشمس في السماء من خلال زاويتي الارتفاع والسمت بالنسبة إلى موقعك المختار."
+      : "The Sun's position in the sky is determined by its altitude and azimuth relative to the selected location."}
   </p>
 
 </div>
@@ -1346,7 +1362,7 @@ SKY POSITION
       text-foreground-muted
     "
   >
-    Horizon
+    {isRtl ? "الأفق" : "Horizon"}
   </div>
 
 
@@ -1365,7 +1381,7 @@ SKY POSITION
       text-foreground-muted
     "
   >
-    W
+    {isRtl ? "غرب" : "W"}
   </span>
 
   <span
@@ -1379,7 +1395,7 @@ SKY POSITION
       text-foreground-muted
     "
   >
-    E
+    {isRtl ? "شرق" : "E"}
   </span>
 
   <span
@@ -1394,7 +1410,7 @@ SKY POSITION
       text-foreground-muted
     "
   >
-    N
+    {isRtl ? "شمال" : "N"}
   </span>
 
   <span
@@ -1409,7 +1425,7 @@ SKY POSITION
       text-foreground-muted
     "
   >
-    S
+    {isRtl ? "جنوب" : "S"}
   </span>
 
 
@@ -1506,29 +1522,33 @@ SKY POSITION
   >
 
     <p className="text-[10px] uppercase tracking-[0.25em] text-foreground-muted">
-      Current Position
+      {isRtl ? "الموضع الحالي" : "Current Position"}
     </p>
 
     <div className="mt-3 space-y-2">
 
       <p className="text-sm">
-        Altitude
-        <span className="ml-3 font-display text-yellow-300">
-          {sun.altitudeDegrees.toFixed(2)}°
+        {isRtl ? "الارتفاع" : "Altitude"}
+        <span className="ms-3 font-display text-yellow-300">
+          {formatNumber(Number(sun.altitudeDegrees.toFixed(2)), locale)}°
         </span>
       </p>
 
       <p className="text-sm">
-        Azimuth
-        <span className="ml-3 font-display text-yellow-300">
-          {sun.azimuthDegrees.toFixed(2)}°
+        {isRtl ? "السمت" : "Azimuth"}
+        <span className="ms-3 font-display text-yellow-300">
+          {formatNumber(Number(sun.azimuthDegrees.toFixed(2)), locale)}°
         </span>
       </p>
 
       <p className="text-xs uppercase tracking-wider text-foreground-muted">
         {sun.isDaylight
-          ? "Above the horizon"
-          : "Below the horizon"}
+          ? isRtl
+            ? "فوق الأفق"
+            : "Above the horizon"
+          : isRtl
+            ? "تحت الأفق"
+            : "Below the horizon"}
       </p>
 
     </div>
@@ -1560,7 +1580,8 @@ SKY POSITION
       backdrop-blur-xl
     "
   >
-    Solar altitude · {sun.altitudeDegrees.toFixed(2)}°
+    {isRtl ? "ارتفاع الشمس" : "Solar altitude"} ·{" "}
+    {formatNumber(Number(sun.altitudeDegrees.toFixed(2)), locale)}°
   </div>
 
 </div>
@@ -1573,18 +1594,26 @@ SKY POSITION
 <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3">
 
   <SunStat
-    label="Altitude"
-    value={`${sun.altitudeDegrees.toFixed(2)}°`}
+    label={isRtl ? "الارتفاع" : "Altitude"}
+    value={`${formatNumber(Number(sun.altitudeDegrees.toFixed(2)), locale)}°`}
   />
 
   <SunStat
-    label="Azimuth"
-    value={`${sun.azimuthDegrees.toFixed(2)}°`}
+    label={isRtl ? "السمت" : "Azimuth"}
+    value={`${formatNumber(Number(sun.azimuthDegrees.toFixed(2)), locale)}°`}
   />
 
   <SunStat
-    label="Visibility"
-    value={sun.isDaylight ? "Above horizon" : "Below horizon"}
+    label={isRtl ? "الرؤية" : "Visibility"}
+    value={
+      sun.isDaylight
+        ? isRtl
+          ? "فوق الأفق"
+          : "Above horizon"
+        : isRtl
+          ? "تحت الأفق"
+          : "Below horizon"
+    }
   />
 
 </div>
@@ -1636,7 +1665,7 @@ SKY POSITION
                 text-yellow-400
               "
             >
-              Āfāq
+              {dict.common.brandName}
             </p>
 
             <h2
@@ -1648,7 +1677,9 @@ SKY POSITION
                 md:text-3xl
               "
             >
-              Look up. There is always more to discover.
+              {isRtl
+                ? "ارفع بصرك إلى السماء؛ فثمة ما يستحق الاكتشاف دائماً."
+                : "Look up. There is always more to discover."}
             </h2>
 
             <p
@@ -1659,8 +1690,9 @@ SKY POSITION
                 text-foreground-secondary
               "
             >
-              From the planets around us to the stars beyond them,
-              every position tells a story.
+              {isRtl
+                ? "من الكواكب القريبة منا إلى النجوم النائية، لكل موقعٍ في القبة السماوية حكايته."
+                : "From the planets around us to the stars beyond them, every position tells a story."}
             </p>
 
           </div>
