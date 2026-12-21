@@ -58,7 +58,6 @@ export default function BlackHoleHero({
             href="/discover"
             className="text-[10px] uppercase tracking-[0.28em] text-white/50 transition hover:text-white"
           >
-            {dict.brand.name} <span className="mx-2 text-white/20">/</span>{" "}
             {dict.nav.discover}
           </Link>
 
