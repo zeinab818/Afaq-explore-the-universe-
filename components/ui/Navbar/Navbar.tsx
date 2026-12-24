@@ -23,6 +23,7 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobilePlanetsOpen, setMobilePlanetsOpen] = useState(false);
   const [mobileDiscoverOpen, setMobileDiscoverOpen] = useState(false);
+  const [desktopMenuValue, setDesktopMenuValue] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -40,6 +41,11 @@ export default function Navbar() {
     setMobileMenuOpen(false);
     setMobilePlanetsOpen(false);
     setMobileDiscoverOpen(false);
+  };
+
+  const closeNavigationMenus = () => {
+    closeMobileMenu();
+    setDesktopMenuValue(null);
   };
 
   return (
@@ -133,7 +139,10 @@ export default function Navbar() {
         {/* ================= DESKTOP NAVIGATION ================= */}
 
         <div className="hidden lg:flex lg:items-center lg:gap-4">
-          <NavigationMenu>
+          <NavigationMenu
+            value={desktopMenuValue}
+            onValueChange={(value) => setDesktopMenuValue(value)}
+          >
             <NavigationMenuList>
               {/* PLANETS */}
 
@@ -167,6 +176,7 @@ export default function Navbar() {
                         <NavigationMenuLink
                           key={planet.slug}
                           href={`/solarSystem/planets/${planet.slug}`}
+                          onClick={closeNavigationMenus}
                           className="
                             group
                             rounded-xl
@@ -212,6 +222,7 @@ export default function Navbar() {
 
                     <NavigationMenuLink
                       href="/solarSystem/planets"
+                      onClick={closeNavigationMenus}
                       className="
                         mt-5
                         block
@@ -266,6 +277,7 @@ export default function Navbar() {
                         <Link
                           key={item.slug}
                           href={item.href ?? `/discover/${item.slug}`}
+                          onClick={closeNavigationMenus}
                           className="
                             group
                             min-w-0
@@ -312,6 +324,7 @@ export default function Navbar() {
 
                     <NavigationMenuLink
                       href="/discover"
+                      onClick={closeNavigationMenus}
                       className="
                         mt-4
                         block
@@ -336,6 +349,7 @@ export default function Navbar() {
               <NavigationMenuItem>
                 <NavigationMenuLink
                   href="/about"
+                  onClick={closeNavigationMenus}
                   className="
                     rounded-xl
                     px-4 py-3
@@ -357,6 +371,7 @@ export default function Navbar() {
 
           <Link
             href="/explore"
+            onClick={closeNavigationMenus}
             className="
               rounded-full
               bg-primary
