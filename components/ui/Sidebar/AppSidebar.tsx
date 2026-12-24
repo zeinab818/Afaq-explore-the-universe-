@@ -18,6 +18,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarTrigger,
+  useSidebar,
 } from "@/components/ui/sidebar";
 
 import {
@@ -37,6 +38,11 @@ import { useLanguage } from "@/lib/i18n/context";
 export default function AppSidebar() {
   const pathname = usePathname();
   const { dict, isRtl, dir } = useLanguage();
+  const { isMobile, setOpenMobile } = useSidebar();
+
+  const closeMobileSidebar = () => {
+    if (isMobile) setOpenMobile(false);
+  };
 
   const mainNavigation = [
     {
@@ -152,6 +158,7 @@ export default function AppSidebar() {
           >
             <Link
               href="/"
+              onClick={closeMobileSidebar}
               className="flex items-center gap-2 rounded-xl px-2 py-2"
             >
               <div
@@ -267,6 +274,7 @@ export default function AppSidebar() {
                     <SidebarMenuButton
                       isActive={active}
                       tooltip={item.title}
+                      onClick={closeMobileSidebar}
                       render={<Link href={item.href} />}
                       className={buttonClasses}
                     >
@@ -310,6 +318,7 @@ export default function AppSidebar() {
                     <SidebarMenuButton
                       isActive={active}
                       tooltip={item.title}
+                      onClick={closeMobileSidebar}
                       render={<Link href={item.href} />}
                       className={buttonClasses}
                     >
@@ -348,6 +357,7 @@ export default function AppSidebar() {
                 <SidebarMenuButton
                   isActive={isActive("/my-exploration")}
                   tooltip={dict.sidebar.items.myExploration}
+                  onClick={closeMobileSidebar}
                   render={<Link href="/my-exploration" />}
                   className={buttonClasses}
                 >
@@ -384,6 +394,7 @@ export default function AppSidebar() {
                 <SidebarMenuButton
                   isActive={isActive("/discover/space-facts")}
                   tooltip={dict.deepSpace.cosmicQuestions.eyebrow}
+                  onClick={closeMobileSidebar}
                   render={<Link href="/discover/space-facts/#CosmicQuestions" />}
                   className={buttonClasses}
                 >
