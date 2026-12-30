@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import {
   LOCALE_COOKIE_NAME,
   getDirection,
@@ -9,8 +9,13 @@ import {
 import { getDictionary } from "./dictionaries";
 
 export async function getServerLocale(): Promise<Locale> {
-  const cookieStore = await cookies();
-  return resolveLocale(cookieStore.get(LOCALE_COOKIE_NAME)?.value);
+  const [cookieStore, requestHeaders] = await Promise.all([cookies(), headers()]);
+  const savedLocale = cookieStore.get(LOCALE_COOKIE_NAME)?.value;
+
+  if (savedLocale) return resolveLocale(savedLocale);
+
+  const browserLanguages = requestHeaders.get("accept-language") ?? "";
+  return /^\s*ar(?:-|,|;|$)/i.test(browserLanguages) ? "ar" : "en";
 }
 
 export async function getServerI18n() {

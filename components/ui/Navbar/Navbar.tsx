@@ -743,7 +743,7 @@ export default function Navbar() {
                       {dict.nav.selectLanguage || "Language"}
                     </span>
 
-                    <LanguageSwitcher />
+                    <LanguageSwitcher onLocaleSelect={closeMobileMenu} />
                   </div>
                 </div>
               </div>
