@@ -9,7 +9,11 @@ import {
 } from "@/lib/i18n/config";
 import { useLanguage } from "@/lib/i18n/context";
 
-export default function LanguageSwitcher() {
+export default function LanguageSwitcher({
+  onLocaleSelect,
+}: {
+  onLocaleSelect?: () => void;
+}) {
   const { locale, setLocale, dict, isRtl } = useLanguage();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -43,6 +47,7 @@ export default function LanguageSwitcher() {
   const handleSelect = (nextLocale: Locale) => {
     setOpen(false);
     setLocale(nextLocale);
+    onLocaleSelect?.();
   };
 
   return (
